@@ -9,46 +9,43 @@ struct HomeDock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        GlassEffectContainer(spacing: Theme.Space.s) {
-            HStack(spacing: 12) {
-                Button {
-                    router.search()
-                } label: {
-                    HomeSearchPill(zoom: zoom, compact: compact) {
-                        ViewThatFits(in: .horizontal) {
-                            Text("Where did I put…")
-                            Text("Search")
-                        }
-                        .lineLimit(1)
-                        .foregroundStyle(Theme.inkSoft)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: 12) {
+            Button {
+                router.search()
+            } label: {
+                HomeSearchPill(zoom: zoom, compact: compact) {
+                    ViewThatFits(in: .horizontal) {
+                        Text("Where did I put…")
+                        Text("Search")
                     }
+                    .lineLimit(1)
+                    .foregroundStyle(typeSize.isAccessibilitySize ? Theme.ink : Theme.inkSoft)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(PressableStyle(scale: 0.97))
-                .accessibilityLabel("Search your things")
-
-                Button {
-                    router.isCapturing = true
-                } label: {
-                    Image(systemName: "camera.fill")
-                        .font(.title2)
-                        .frame(minWidth: 28, minHeight: 28)
-                }
-                .controlSize(compact ? .regular : .large)
-                .buttonStyle(.glassProminent)
-                .buttonBorderShape(.circle)
-                .tint(Theme.cobaltFill)
-                .frame(minWidth: 44, minHeight: 44)
-                .accessibilityLabel("Tuck something away")
-                .matchedTransitionSource(id: "capture", in: zoom)
-                .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
             }
+            .buttonStyle(PressableStyle(scale: 0.97))
+            .accessibilityLabel("Search your things")
+
+            Button {
+                router.isCapturing = true
+            } label: {
+                Image(systemName: "camera.fill")
+                    .font(.title2)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .foregroundStyle(Theme.white)
+                    .frame(width: compact ? 48 : 58, height: compact ? 48 : 58)
+                    .contentShape(.circle)
+                    .glassEffect(.regular.tint(Theme.cobaltFill).interactive(), in: .circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Tuck something away")
+            .matchedTransitionSource(id: "capture", in: zoom)
+            .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
         }
         .padding(.horizontal, compact && !typeSize.isAccessibilitySize ? Theme.Space.xl : Theme.Space.m)
         .padding(.bottom, Theme.Space.s)
-        .id(reduceMotion && compact)
         .transition(.opacity)
-        .animation(reduceMotion ? Motion.reduced : Motion.snappy, value: compact)
+        .animation(reduceMotion ? nil : Motion.snappy, value: compact)
     }
 }
 
@@ -58,19 +55,23 @@ struct HomeSearchPill<Content: View>: View {
     var compact = false
     @ViewBuilder let content: Content
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: Theme.Space.s) {
             Image(systemName: "magnifyingglass")
                 .font(.body.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(Theme.cobalt)
                 .accessibilityHidden(true)
             content
         }
         .font(.body)
         .padding(.horizontal, Theme.Space.m)
+        .padding(.vertical, typeSize.isAccessibilitySize ? Theme.Space.s : 0)
         .frame(minHeight: compact ? 46 : 56)
         .contentShape(.capsule)
+        .background(Theme.canvas.opacity(0.55), in: .capsule)
         .glassEffect(.regular.interactive(), in: .capsule)
         .matchedGeometryEffect(id: "searchPill", in: zoom, properties: reduceMotion ? [] : .frame)
     }

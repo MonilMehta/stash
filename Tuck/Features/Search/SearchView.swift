@@ -73,7 +73,6 @@ private struct SearchScreen: View {
     @State private var position = ScrollPosition()
     @State private var atTop = true
     @FocusState private var focused: Bool
-    @Namespace private var stickers
 
     private var request: SearchRequest {
         SearchRequest(text: query.trimmed, revision: library?.revision)
@@ -92,7 +91,7 @@ private struct SearchScreen: View {
                         view.offset(y: -max(0, proxy.frame(in: .scrollView(axis: .vertical)).minY))
                     }
             }
-            .scrollDismissesKeyboard(.never)
+            .scrollDismissesKeyboard(.interactively)
             .scrollPosition($position)
             .scrollBounceBehavior(.basedOnSize)
             .onScrollGeometryChange(for: Bool.self) {
@@ -128,13 +127,17 @@ private struct SearchScreen: View {
                         .autocorrectionDisabled()
                         .foregroundStyle(Theme.ink)
                         .accessibilityLabel("Search your things")
-                        .onSubmit { remember(query) }
+                        .onSubmit {
+                            remember(query)
+                            focused = false
+                        }
                     if !query.isEmpty {
                         Button {
                             query = ""
                             focused = true
                         } label: {
                             Image(systemName: "xmark.circle.fill")
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                                 .foregroundStyle(Theme.inkSoft)
                                 .frame(minWidth: 44, minHeight: 44)
                                 .contentShape(.circle)
@@ -169,20 +172,16 @@ private struct SearchScreen: View {
                 history = Data()
             }
         } else if let library, let ranking {
-            let currentAnswer = ranking.request == request ? ranking.answer : nil
+            let currentAnswer = ranking.answer
             let hero = currentAnswer.flatMap { library[$0.itemID] }
             LazyVStack(alignment: .leading, spacing: Theme.Space.m) {
-                if let currentAnswer, let hero {
-                    SearchHero(item: hero, answer: currentAnswer, stickers: stickers) { open(hero.id) }
-                        .matchedTransitionSource(id: hero.id, in: zoom)
-                        .id(hero.id)
-                        .transition(.opacity)
-                }
                 ForEach(ranking.hits) { hit in
-                    if hit.id != hero?.id, let item = library[hit.id] {
-                        SearchRow(item: item, reason: hit.reason, stickers: stickers) { open(hit.id) }
-                            .matchedTransitionSource(id: hit.id, in: zoom)
-                            .transition(.opacity)
+                    if let item = library[hit.id] {
+                        SearchResult(item: item, reason: hit.reason, answer: hit.id == hero?.id ? currentAnswer : nil) {
+                            open(hit.id)
+                        }
+                        .matchedTransitionSource(id: hit.id, in: zoom)
+                        .transition(.opacity)
                     }
                 }
                 if hero == nil && ranking.hits.isEmpty {
@@ -192,6 +191,8 @@ private struct SearchScreen: View {
             }
             .id(reduceMotion ? ranking.request.text : "")
             .id(reduceMotion ? hero?.id : nil)
+            .allowsHitTesting(ranking.request == request)
+            .accessibilityHidden(ranking.request != request)
             .transition(.opacity)
         } else {
             ProgressView("Searching…")
@@ -226,21 +227,26 @@ private struct SearchScreen: View {
             return
         }
         if ranking?.request == request, ranking?.answer != nil { return }
-        let deadline = ContinuousClock.now + .milliseconds(350)
+        let deadline = ContinuousClock.now + .milliseconds(230)
         let matches = await services.search.hits(for: request.text, in: library.snapshots)
         guard !Task.isCancelled else { return }
-        // Swap complete rankings. Keep the previous matches on screen while
-        // the new lookup is in flight, even when this task gets cancelled.
-        if !matches.isEmpty {
+        if matches.isEmpty {
+            // Avoid flashing an empty state between words in a question.
+            do { try await Task.sleep(for: .milliseconds(140)) } catch { return }
+            withAnimation(Motion.reduced) {
+                ranking = SearchResults(request: request, hits: [])
+            }
+            return
+        }
+        // Edits that keep the same winner don't need a second row-to-answer
+        // animation. Confirm the new answer before replacing the old one.
+        if ranking?.answer?.itemID != matches.first?.id {
             withAnimation(reduceMotion ? Motion.reduced : Motion.snappy) {
                 ranking = SearchResults(request: request, hits: matches)
             }
+            do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
         }
-        do {
-            try await Task.sleep(until: deadline, clock: .continuous)
-        } catch { return }
         guard !Task.isCancelled else { return }
-        if matches.isEmpty { ranking = nil }
         let result = await services.search.answer(for: request.text, from: library.snapshots)
         guard !Task.isCancelled else { return }
         withAnimation(reduceMotion ? Motion.reduced : Motion.snappy) {

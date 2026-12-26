@@ -4,12 +4,14 @@ import SwiftUI
 struct PlaceTag: View {
     let text: String
     var symbol: String = "mappin"
+    var swing: Double = -6
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var angle = -4.0
+    @State private var settled = false
+    @State private var angle = 0.0
 
     var body: some View {
-        let swing = reduceMotion ? 0 : angle
+        let rotation = reduceMotion ? 0 : settled ? angle : swing
         ViewThatFits(in: .horizontal) {
             if !symbol.isEmpty {
                 HStack(spacing: 5) {
@@ -38,14 +40,16 @@ struct PlaceTag: View {
         }
         .visualEffect { tag, geometry in
             let pivot = PlaceTagShape.holeX / max(geometry.size.width, 1)
-            return tag.rotationEffect(.degrees(swing), anchor: UnitPoint(x: pivot, y: 0.5))
+            return tag.rotationEffect(.degrees(rotation), anchor: UnitPoint(x: pivot, y: 0.5))
         }
         .frame(minHeight: 44)
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(text))
-        .onAppear { withAnimation(Motion.settle) { angle = 0 } }
-        .onDisappear { angle = -4 }
+        .onAppear {
+            guard !reduceMotion else { settled = true; return }
+            withAnimation(Motion.settle) { settled = true }
+        }
         .onChange(of: text) {
             guard !reduceMotion else { return }
             withAnimation(Motion.press) { angle = -3.5 } completion: {

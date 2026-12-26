@@ -1,10 +1,59 @@
 import SwiftUI
 
-struct SearchHero: View {
+/// A result keeps one sticker and one zoom source when it expands into an answer.
+struct SearchResult: View {
+    let item: Item
+    let reason: String?
+    let answer: SearchAnswer?
+    let open: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let expanded = answer != nil
+        Button(action: open) {
+            ZStack(alignment: .topLeading) {
+                if let answer {
+                    SearchHero(item: item, answer: answer)
+                        .transition(.opacity)
+                } else {
+                    row.transition(.opacity)
+                }
+                if !expanded || !typeSize.isAccessibilitySize {
+                    StickerView(item: item, maxPixel: 540)
+                        .frame(width: 164, height: 164)
+                        .scaleEffect(expanded ? 1 : 76.0 / 164)
+                        .frame(width: expanded ? 164 : 76, height: expanded ? 164 : 76)
+                        .padding(.leading, expanded ? Theme.Space.m : 0)
+                        .padding(.top, expanded ? 10 : 0)
+                        .accessibilityHidden(true)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(PressableStyle(scale: 0.98))
+        .accessibilityHint("Opens item")
+    }
+
+    private var row: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.xs) {
+            Text(item.title).font(.headline)
+            if !item.whereabouts.isEmpty { Text(item.whereabouts) }
+            if let reason, !reason.isEmpty {
+                Text(reason)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.inkSoft)
+            }
+        }
+        .foregroundStyle(Theme.ink)
+        .padding(.leading, 76 + Theme.Space.m)
+        .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+    }
+}
+
+private struct SearchHero: View {
     let item: Item
     let answer: SearchAnswer
-    let stickers: Namespace.ID
-    let open: () -> Void
 
     @Environment(AppServices.self) private var services
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -13,27 +62,27 @@ struct SearchHero: View {
     @State private var settled = false
 
     var body: some View {
-        Button(action: open) {
-            VStack(alignment: .leading, spacing: Theme.Space.s) {
-                scene
-                    .padding(.bottom, Theme.Space.s)
-                Text(answer.headline)
-                    .font(.display(.title2))
-                    .foregroundStyle(Theme.cobalt)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(answer.detail)
-                    .font(.body)
-                    .foregroundStyle(Theme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+            if !typeSize.isAccessibilitySize {
+                scene.padding(.bottom, Theme.Space.s)
             }
-            .multilineTextAlignment(.leading)
-            .padding(.bottom, Theme.Space.m)
-            .contentShape(.rect)
+            Text(answer.headline)
+                .font(typeSize.isAccessibilitySize ? .title2.bold() : .display(.title2))
+                .foregroundStyle(Theme.cobalt)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(answer.detail)
+                .font(.body)
+                .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if typeSize.isAccessibilitySize {
+                StickerView(item: item).frame(width: 132, height: 132)
+            }
         }
-        .buttonStyle(PressableStyle(scale: 0.98))
+        .padding(.bottom, Theme.Space.m)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(item.title). \(answer.headline). \(answer.detail)")
-        .accessibilityHint("Opens item")
         .task(id: item.photoFile) {
+            guard !typeSize.isAccessibilitySize else { return }
             let original = await services.images.thumbnail(item.photoFile, maxPixel: 960)
             if !Task.isCancelled {
                 withAnimation(Motion.reduced) { photo = original }
@@ -45,7 +94,7 @@ struct SearchHero: View {
     }
 
     private var scene: some View {
-        VStack(alignment: .trailing, spacing: Theme.Space.s) {
+        ZStack(alignment: .topTrailing) {
             Theme.sunken
                 .frame(height: 184)
                 .overlay {
@@ -53,81 +102,34 @@ struct SearchHero: View {
                         Image(uiImage: photo)
                             .resizable()
                             .scaledToFill()
-                            .opacity(item.stickerFile == nil ? 0.32 : 0.72)
+                            .blur(radius: 7)
+                            .opacity(item.stickerFile == nil ? 0.20 : 0.46)
+                            .overlay {
+                                LinearGradient(colors: [Theme.sunken.opacity(0.84), .clear],
+                                               startPoint: .leading, endPoint: .trailing)
+                            }
                     }
                 }
                 .clipShape(.rect(cornerRadius: Theme.Radius.m))
-                .overlay(alignment: .leading) {
-                    SearchSticker(item: item, stickers: stickers, large: true)
-                        .frame(width: 176, height: 176)
-                        .padding(.leading, Theme.Space.m)
+
+            if item.place != nil || !item.spot.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    tag.fixedSize()
+                        .padding(.leading, 148)
+                        .frame(height: 184, alignment: .bottom)
+                        .offset(y: 5)
+                    tag.padding(.top, 184 + Theme.Space.s)
                 }
-                .overlay(alignment: .bottomTrailing) {
-                    if !typeSize.isAccessibilitySize {
-                        tag
-                            .padding(.trailing, Theme.Space.m)
-                            .offset(y: 6)
-                    }
-                }
-            if typeSize.isAccessibilitySize { tag }
+                .padding(.trailing, Theme.Space.m)
+            }
         }
     }
 
     @ViewBuilder private var tag: some View {
         if let text = item.place?.name ?? (item.spot.isEmpty ? nil : item.spot) {
-            PlaceTag(text: text, symbol: item.place?.symbol ?? "mappin")
-                .rotationEffect(.degrees(reduceMotion ? 0 : settled ? 3 : -32), anchor: .topLeading)
+            PlaceTag(text: text, symbol: item.place?.symbol ?? "mappin", swing: -17)
                 .opacity(settled ? 1 : 0)
         }
-    }
-}
-
-struct SearchRow: View {
-    let item: Item
-    let reason: String?
-    let stickers: Namespace.ID
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            HStack(spacing: Theme.Space.m) {
-                SearchSticker(item: item, stickers: stickers, large: false)
-                    .frame(width: 76, height: 76)
-                VStack(alignment: .leading, spacing: Theme.Space.xs) {
-                    Text(item.title)
-                        .font(.headline)
-                        .foregroundStyle(Theme.ink)
-                    if !item.whereabouts.isEmpty {
-                        Text(item.whereabouts).foregroundStyle(Theme.ink)
-                    }
-                    if let reason, !reason.isEmpty {
-                        Text(reason)
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.inkSoft)
-                    }
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(PressableStyle(scale: 0.98))
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens item")
-    }
-}
-
-private struct SearchSticker: View {
-    let item: Item
-    let stickers: Namespace.ID
-    let large: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        StickerView(item: item, maxPixel: large ? 540 : 240)
-            .rotationEffect(.degrees(Double(item.id.uuid.0) / 25.5 - 5))
-            .matchedGeometryEffect(id: item.id, in: stickers, properties: reduceMotion ? [] : .frame)
-            .accessibilityHidden(true)
     }
 }
 
