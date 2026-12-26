@@ -1,12 +1,20 @@
 import SwiftUI
 
+extension Item {
+    var stickerTilt: Angle {
+        let seed = id.uuid.0
+        let degrees = 1.5 + Double(seed >> 1) / 48
+        return .degrees(seed.isMultiple(of: 2) ? degrees : -degrees)
+    }
+}
+
 /// An item keeps the same slight rotation across launches and between screens.
 struct StickerView: View {
     let photoFile: String
     let stickerFile: String?
     var maxPixel: CGFloat = 500
     private let title: String
-    private let tilt: Double
+    private let tilt: Angle
     @State private var image: UIImage?
     @State private var isCutout = false
     @State private var unavailable = false
@@ -16,9 +24,7 @@ struct StickerView: View {
         stickerFile = item.stickerFile
         self.maxPixel = maxPixel
         title = item.title
-        let seed = item.id.uuid.0
-        let degrees = 1.5 + Double(seed >> 1) / 64
-        tilt = seed.isMultiple(of: 2) ? degrees : -degrees
+        tilt = item.stickerTilt
     }
 
     private struct Request: Equatable {
@@ -32,7 +38,7 @@ struct StickerView: View {
         ZStack {
             if let image {
                 StickerImage(image: image, isCutout: isCutout)
-                    .rotationEffect(.degrees(tilt))
+                    .rotationEffect(tilt)
                     .transition(.opacity)
             } else {
                 RoundedRectangle(cornerRadius: Theme.Radius.s)

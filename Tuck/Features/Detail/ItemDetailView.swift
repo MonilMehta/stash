@@ -111,7 +111,6 @@ private struct DetailContents: View {
     private func save(_ action: () throws -> Void) {
         do { try action() }
         catch {
-            store.context.rollback()
             saveFailed = true
         }
     }
@@ -119,6 +118,7 @@ private struct DetailContents: View {
 
 private struct DetailTitle: View {
     let item: Item
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(ItemStore.self) private var store
     @State private var editing = false
     @State private var draft = ""
@@ -139,11 +139,15 @@ private struct DetailTitle: View {
                     Button {
                         editing = false
                     } label: {
-                        Image(systemName: "xmark").frame(width: 44, height: 44)
+                        Image(systemName: "xmark")
+                            .foregroundStyle(Theme.inkSoft)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
                     .accessibilityLabel("Cancel rename")
                     Button(action: save) {
-                        Image(systemName: "checkmark").frame(width: 44, height: 44)
+                        Image(systemName: "checkmark")
+                            .foregroundStyle(Theme.cobalt)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
                     .disabled(draft.trimmed.isEmpty)
                     .accessibilityLabel("Save name")
@@ -160,10 +164,13 @@ private struct DetailTitle: View {
                 } label: {
                     HStack(spacing: Theme.Space.s) {
                         Text(item.title)
-                            .font(.display(.title3))
+                            .font(typeSize.isAccessibilitySize ? .title3.bold() : .display(.title3))
                             .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(Theme.ink)
-                        Image(systemName: "pencil").foregroundStyle(Theme.cobalt)
+                        Image(systemName: "pencil")
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .foregroundStyle(Theme.cobalt)
                     }
                     .frame(minHeight: 44)
                     .contentShape(.rect)
@@ -188,7 +195,6 @@ private struct DetailTitle: View {
             }
             editing = false
         } catch {
-            store.context.rollback()
             failed = true
         }
     }

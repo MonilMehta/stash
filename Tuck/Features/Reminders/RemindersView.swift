@@ -56,13 +56,16 @@ struct RemindersView: View {
             if let undoID, let reminder = reminders.first(where: { $0.id == undoID && $0.isDone }) {
                 HStack(spacing: Theme.Space.s) {
                     Button { toggle(reminder) } label: {
-                        Text("Undo completion").font(.headline).frame(minHeight: 44)
+                        Text(typeSize.isAccessibilitySize ? "Undo" : "Undo completion")
+                            .font(.headline)
+                            .foregroundStyle(Theme.cobalt)
+                            .frame(minHeight: 44)
                     }
                     .accessibilityLabel("Undo completing \(reminder.title)")
                     Button {
                         withAnimation(reduceMotion ? Motion.reduced : Motion.snappy) { self.undoID = nil }
                     } label: {
-                        Image(systemName: "xmark").frame(width: 44, height: 44)
+                        Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44)
                     }
                     .accessibilityLabel("Dismiss")
                 }
@@ -115,7 +118,6 @@ struct RemindersView: View {
                 layout {
                     StickerView(item: entry.item, maxPixel: 220)
                         .frame(width: 60, height: 60)
-                        .rotationEffect(.degrees(Double(entry.item.id.uuid.0 % 9) - 4))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: Theme.Space.xs) {
                         Text(entry.reminder?.title ?? entry.item.title)
@@ -152,7 +154,6 @@ struct RemindersView: View {
                 undoID = checkingID
             }
         } catch {
-            store.context.rollback()
             saveFailed = true
         }
     }
@@ -181,6 +182,7 @@ struct ItemRemindersSection: View {
     @Environment(ItemStore.self) private var store
     @Environment(\.calendar) private var calendar
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var adding = false
     @State private var saveFailed = false
     @State private var pendingDeletion: Reminder?
@@ -194,33 +196,16 @@ struct ItemRemindersSection: View {
                 TimelineView(.everyMinute) { clock in
                     VStack(spacing: Theme.Space.s) {
                         ForEach(item.reminders.sorted(by: { $0.date < $1.date })) { reminder in
-                            let delivery = reminder.date.tuckDeliveryDate(in: calendar)
-                            let overdue = !reminder.isDone && delivery < clock.date
-                            HStack(spacing: Theme.Space.s) {
-                                ReminderCheck(reminder: reminder, overdue: overdue) {
-                                    update { try store.setDone(reminder, !reminder.isDone) }
-                                }
-                                VStack(alignment: .leading, spacing: Theme.Space.xs) {
-                                    Text(reminder.title).strikethrough(reminder.isDone)
-                                    Text(delivery.reminderLabel(now: clock.date, calendar: calendar))
-                                        .font(.subheadline)
-                                        .foregroundStyle(overdue ? Theme.coral : Theme.inkSoft)
-                                }
-                                .accessibilityElement(children: .combine)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                Button(role: .destructive) { pendingDeletion = reminder } label: {
-                                    Image(systemName: "trash")
-                                        .foregroundStyle(Theme.coral)
-                                        .frame(width: 44, height: 44)
-                                }
-                                .accessibilityLabel("Delete reminder, \(reminder.title)")
-                            }
+                            reminderRow(reminder, at: clock.date)
                         }
                     }
                 }
             }
             Button { adding = true } label: {
-                Label("Add reminder", systemImage: "plus").frame(minHeight: 44)
+                Label("Add reminder", systemImage: "plus")
+                    .foregroundStyle(Theme.cobalt)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44)
             }
         }
         .buttonStyle(.borderless)
@@ -241,11 +226,40 @@ struct ItemRemindersSection: View {
         }
     }
 
+    private func reminderRow(_ reminder: Reminder, at now: Date) -> some View {
+        let delivery = reminder.date.tuckDeliveryDate(in: calendar)
+        let overdue = !reminder.isDone && delivery < now
+        let label = VStack(alignment: .leading, spacing: Theme.Space.xs) {
+            Text(reminder.title).strikethrough(reminder.isDone)
+            Text(delivery.reminderLabel(now: now, calendar: calendar))
+                .font(.subheadline)
+                .foregroundStyle(overdue ? Theme.coral : Theme.inkSoft)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        return VStack(spacing: Theme.Space.xs) {
+            if typeSize.isAccessibilitySize { label }
+            HStack(spacing: Theme.Space.s) {
+                ReminderCheck(reminder: reminder, overdue: overdue) {
+                    update { try store.setDone(reminder, !reminder.isDone) }
+                }
+                if typeSize.isAccessibilitySize { Spacer() } else { label }
+                Button(role: .destructive) { pendingDeletion = reminder } label: {
+                    Image(systemName: "trash")
+                        .foregroundStyle(Theme.coral)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel("Delete reminder, \(reminder.title)")
+            }
+        }
+    }
+
     private func update(_ change: () throws -> Void) {
         do {
             try withAnimation(reduceMotion ? Motion.reduced : Motion.snappy) { try change() }
         } catch {
-            store.context.rollback()
             saveFailed = true
         }
     }
@@ -331,9 +345,15 @@ private struct AddReminderSheet: View {
                         LabeledContent("Expiry date", value: expiry.formatted(date: .abbreviated, time: .omitted))
                             .foregroundStyle(Theme.inkSoft)
                     }
-                    DatePicker("Remind me on", selection: $day,
-                               in: calendar.startOfDay(for: Self.firstMorning(in: calendar))...,
-                               displayedComponents: .date)
+                    let picker = DatePicker("Remind me on", selection: $day,
+                                            in: calendar.startOfDay(for: Self.firstMorning(in: calendar))...,
+                                            displayedComponents: .date)
+                    if typeSize.isAccessibilitySize {
+                        Text("Remind me on").accessibilityHidden(true)
+                        picker.labelsHidden()
+                    } else {
+                        picker
+                    }
                     if let delivery = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) {
                         Text("Alerts arrive at \(delivery.formatted(date: .omitted, time: .shortened)) local time.")
                             .font(.subheadline)
@@ -395,7 +415,6 @@ private struct AddReminderSheet: View {
                 notificationsOff = true
             }
         } catch {
-            store.context.rollback()
             saving = false
             errorMessage = "Check the available storage on your iPhone and try again."
         }

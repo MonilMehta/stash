@@ -115,6 +115,7 @@ private struct DetailTranscript: View {
                     copied = true
                 } label: {
                     Label(copied ? "Copied" : "Copy text", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        .foregroundStyle(Theme.cobalt)
                         .frame(minHeight: 44)
                 }
                 .sensoryFeedback(.success, trigger: copied) { _, value in value }
@@ -162,7 +163,9 @@ struct DetailTrail: View {
                 Button {
                     withAnimation(reduced ? Motion.reduced : Motion.snappy) { showAll.toggle() }
                 } label: {
-                    Text(showAll ? "Show less" : "Show all moves").frame(minHeight: 44)
+                    Text(showAll ? "Show less" : "Show all moves")
+                        .foregroundStyle(Theme.cobalt)
+                        .frame(minHeight: 44)
                 }
             }
         }

@@ -66,7 +66,7 @@ private struct PlacePreview: View {
                             let position = Double(index) - Double(preview.count - 1) / 2
                             StickerView(item: item)
                                 .frame(width: side, height: side)
-                                .rotationEffect(item.drawerTilt + .degrees(position * 16))
+                                .rotationEffect(.degrees(position * 16))
                                 .offset(y: abs(position) * 9)
                         }
                     }
@@ -207,7 +207,7 @@ struct PlaceDetailView: View {
                 StickerView(item: item)
                     .frame(maxWidth: .infinity)
                     .frame(height: inDrawer ? 176 : 144)
-                    .rotationEffect(item.drawerTilt + .degrees(Double(side) * (open ? 10 : 3)))
+                    .rotationEffect(.degrees(Double(side) * (open ? 10 : 3)))
                     .offset(x: -CGFloat(side) * (open ? 12 : 38), y: inDrawer && !open ? 50 : 0)
                     .matchedTransitionSource(id: item.id, in: zoom)
                     .padding(.bottom, inDrawer ? 44 : Theme.Space.s)
@@ -232,10 +232,6 @@ private extension Place {
     var drawerItems: [Item] {
         items.sorted { $0.updatedAt > $1.updatedAt }
     }
-}
-
-private extension Item {
-    var drawerTilt: Angle { .degrees(Double(id.uuid.0 % 9) - 4) }
 }
 
 /// The front lip sits above the stickers, leaving captions and hit targets intact.

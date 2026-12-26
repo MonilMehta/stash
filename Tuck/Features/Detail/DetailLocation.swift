@@ -6,6 +6,8 @@ private struct SavedLocation: Hashable {
     let symbol: String
     let spot: String
 
+    var tag: String? { name ?? (spot.isEmpty ? nil : spot) }
+
     init(_ item: Item) {
         name = item.place?.name
         symbol = item.place?.symbol ?? "mappin"
@@ -29,18 +31,23 @@ struct DetailLocation: View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             ZStack(alignment: .leading) {
                 Group {
-                    if let name = location.name {
+                    if let name = location.tag {
                         HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
-                            Image(systemName: location.symbol)
-                                .font(.title2.weight(.semibold))
-                                .accessibilityHidden(true)
-                            Text(name).font(.display()).fixedSize(horizontal: false, vertical: true)
+                            if !typeSize.isAccessibilitySize {
+                                Image(systemName: location.symbol)
+                                    .font(.title2.weight(.semibold))
+                                    .accessibilityHidden(true)
+                            }
+                            Text(name)
+                                .font(.display(typeSize.isAccessibilitySize ? .title3 : .largeTitle))
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .foregroundStyle(Theme.onButter)
                         .padding(.horizontal, Theme.Space.m)
                         .padding(.vertical, 10)
                         .background(Theme.butter, in: .rect(cornerRadius: Theme.Radius.m))
-                        .accessibilityLabel("Place, \(name)")
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(location.name == nil ? "Spot, \(name)" : "Place, \(name)")
                     } else {
                         Text("No place saved")
                             .font(.display(.title))
@@ -53,9 +60,10 @@ struct DetailLocation: View {
             .sensoryFeedback(.impact(weight: .medium), trigger: location)
 
             layout {
-                if !location.spot.isEmpty {
+                if location.name != nil, !location.spot.isEmpty {
                     Text(location.spot)
                         .font(.title2)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel("Spot, \(location.spot)")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .id(location.spot)
@@ -67,13 +75,14 @@ struct DetailLocation: View {
                 } label: {
                     Text("Move it")
                         .font(.headline)
+                        .foregroundStyle(Theme.white)
                         .padding(.horizontal, Theme.Space.m)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.cobaltFill)
                 .buttonBorderShape(.capsule)
-                .fixedSize()
+                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
             }
         }
         .sheet(isPresented: $moving) {
@@ -182,7 +191,7 @@ private struct DetailMoveSheet: View {
                 Text("Check your iPhone storage and try again.")
             }
         }
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.fraction(0.72), .large])
         .presentationDragIndicator(.visible)
     }
 
@@ -214,10 +223,8 @@ private struct DetailMoveSheet: View {
         guard !unchanged else { return }
         do {
             try store.move(item, to: destination, spot: spot)
-            AppServices.shared.scheduler.refreshLocation(for: item)
             dismiss()
         } catch {
-            store.context.rollback()
             saveFailed = true
         }
     }

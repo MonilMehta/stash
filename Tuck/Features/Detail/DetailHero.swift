@@ -54,7 +54,9 @@ struct DetailHero: View {
                             .matchedTransitionSource(id: item.id, in: photoZoom)
                             .overlay(alignment: .bottomTrailing) {
                                 Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                    .frame(width: 44, height: 44)
+                                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                                    .foregroundStyle(Theme.cobalt)
+                                    .frame(minWidth: 44, minHeight: 44)
                                     .glassEffect(.regular.interactive(), in: .circle)
                                     .padding(Theme.Space.m)
                             }
@@ -63,8 +65,12 @@ struct DetailHero: View {
                     .buttonStyle(PressableStyle(scale: 0.985))
                     .accessibilityLabel("View full photo of \(item.title)")
                     .fullScreenCover(isPresented: $fullScreen) {
-                        DetailPhotoViewer(file: item.photoFile, title: item.title, preview: photo)
-                            .navigationTransition(.zoom(sourceID: item.id, in: photoZoom))
+                        let viewer = DetailPhotoViewer(file: item.photoFile, title: item.title, preview: photo)
+                        if reduced {
+                            viewer
+                        } else {
+                            viewer.navigationTransition(.zoom(sourceID: item.id, in: photoZoom))
+                        }
                     }
 
                     if let sticker = artwork.sticker {
@@ -78,6 +84,8 @@ struct DetailHero: View {
                                     Image(uiImage: sticker).resizable().scaledToFit().padding(7)
                                 } else {
                                     Image(systemName: "photo")
+                                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                                        .foregroundStyle(Theme.cobalt)
                                 }
                             }
                             .frame(width: 44, height: 44)
@@ -104,8 +112,9 @@ struct DetailHero: View {
                     Image(uiImage: photo)
                         .resizable().scaledToFill()
                         .frame(width: size.width, height: height)
+                        .blur(radius: 4)
                         .overlay {
-                            LinearGradient(colors: [Theme.canvas.opacity(0.22), Theme.canvas.opacity(0.82)],
+                            LinearGradient(colors: [Theme.canvas.opacity(0.60), Theme.canvas.opacity(0.95)],
                                            startPoint: .top, endPoint: .bottom)
                         }
                         .transition(.opacity)
@@ -133,7 +142,7 @@ struct DetailHero: View {
             if lifted, let sticker = artwork.sticker {
                 StickerImage(image: sticker)
                     .frame(width: size.width * 0.66, height: size.height * 0.72)
-                    .rotationEffect(.degrees(Double(item.id.uuid.0 % 9) - 4))
+                    .rotationEffect(item.stickerTilt)
                     .offset(y: size.height * 0.24)
                     .transition(still ? .opacity : .scale(scale: 0.78, anchor: .bottom).combined(with: .opacity))
             }
