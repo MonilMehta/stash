@@ -25,8 +25,26 @@ nonisolated final class ImageStore: Sendable {
         try write(image, as: .png, ext: "png", quality: 1)
     }
 
+    typealias CaptureFiles = (photo: String, sticker: String?)
+
+    func save(photo: CGImage, sticker: CGImage?) throws -> CaptureFiles {
+        let file = try savePhoto(photo)
+        do {
+            return (file, try sticker.map(saveSticker))
+        } catch {
+            delete([file])
+            throw error
+        }
+    }
+
+    @concurrent
+    func saveCapture(photo: CGImage, sticker: CGImage?) async throws -> CaptureFiles {
+        try Task.checkCancellation()
+        return try save(photo: photo, sticker: sticker)
+    }
+
     func delete(_ files: [String?]) {
-        for file in files.compactMap(\.self) {
+        for file in files.compactMap(\.self) where !file.isEmpty {
             try? FileManager.default.removeItem(at: url(for: file))
         }
     }
@@ -54,7 +72,10 @@ nonisolated final class ImageStore: Sendable {
         guard let destination = CGImageDestinationCreateWithURL(url(for: name) as CFURL, type.identifier as CFString, 1, nil)
         else { throw CocoaError(.fileWriteUnknown) }
         CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
-        guard CGImageDestinationFinalize(destination) else { throw CocoaError(.fileWriteUnknown) }
+        guard CGImageDestinationFinalize(destination) else {
+            delete([name])
+            throw CocoaError(.fileWriteUnknown)
+        }
         return name
     }
 }

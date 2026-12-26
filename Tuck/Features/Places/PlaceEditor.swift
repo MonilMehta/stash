@@ -107,10 +107,7 @@ struct DrawerPlaceEditor: View {
         guard !name.trimmed.isEmpty, !duplicate else { return }
         do {
             guard let target = try place ?? store.place(named: name) else { return }
-            let affectedItems = target.name != name.trimmed ? target.items : []
-            target.name = name.trimmed
-            target.symbol = selectedSymbol
-            try store.savePlaceChanges(refreshing: affectedItems)
+            try store.updatePlace(target, name: name, symbol: selectedSymbol)
             dismiss()
         } catch {
             saveFailed = true
@@ -128,6 +125,19 @@ struct DrawerPlaceEditor: View {
 }
 
 extension ItemStore {
+    func updatePlace(_ place: Place, name: String, symbol: String) throws {
+        let newName = name.trimmed
+        let affected = place.name == newName ? [] : place.items
+        place.name = newName
+        place.symbol = symbol
+        // The latest move represents the current location. Earlier visits keep
+        // the names they had at the time, and a rename adds no new move.
+        for item in affected {
+            item.moves.max { $0.date < $1.date }?.placeName = newName
+        }
+        try savePlaceChanges(refreshing: affected)
+    }
+
     func removePlace(_ place: Place) throws {
         let items = place.items
         let date = Date.now
@@ -138,20 +148,5 @@ extension ItemStore {
         }
         context.delete(place)
         try savePlaceChanges(refreshing: items)
-    }
-
-    // ItemStore.commit saves one item at a time. Save the entire place edit
-    // atomically, then update the public location fields in one index request.
-    fileprivate func savePlaceChanges(refreshing items: [Item]) throws {
-        do {
-            try context.save()
-        } catch {
-            context.rollback()
-            throw error
-        }
-        guard !items.isEmpty else { return }
-        for item in items { AppServices.shared.scheduler.refreshLocation(for: item) }
-        let snapshots = items.map(\.snapshot)
-        Task { await SpotlightIndexer().index(snapshots) }
     }
 }
