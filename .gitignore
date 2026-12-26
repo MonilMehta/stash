@@ -1,0 +1,7 @@
+build/
+DerivedData/
+.dd/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+.agents/

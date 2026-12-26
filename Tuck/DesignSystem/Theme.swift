@@ -1,0 +1,50 @@
+import SwiftUI
+
+/// Cobalt ink on cool mist, with butter-yellow luggage tags that always and only mean "where it is".
+enum Theme {
+    static let cobalt = Color(light: 0x2438E0, dark: 0x7C8CFF)
+    /// Filled cobalt surfaces that carry white text.
+    static let cobaltFill = Color(light: 0x2438E0, dark: 0x3A4DF0)
+    static let butter = Color(light: 0xFFD84D, dark: 0xFFD84D)
+    /// Text and icons on butter, in both appearances.
+    static let onButter = Color(light: 0x1B1A05, dark: 0x1B1A05)
+    static let coral = Color(light: 0xD93A2B, dark: 0xFF7A6B)
+    static let canvas = Color(light: 0xE8ECF4, dark: 0x090C1C)
+    static let surface = Color(light: 0xF8FAFD, dark: 0x151A32)
+    static let sunken = Color(light: 0xD9DFEC, dark: 0x0F1326)
+    static let ink = Color(light: 0x0E1230, dark: 0xF1F3FF)
+    static let inkSoft = Color(light: 0x535A7A, dark: 0xA3AAC9)
+
+    enum Space { static let xs = 4.0, s = 8.0, m = 16.0, l = 24.0, xl = 40.0 }
+    enum Radius { static let s = 12.0, m = 20.0, l = 32.0 }
+}
+
+extension Font {
+    /// Wide, heavy headings. Everything else is plain SF.
+    static func display(_ style: Font.TextStyle = .largeTitle) -> Font {
+        .system(style, weight: .bold).width(.expanded)
+    }
+}
+
+/// One vocabulary of springs so the whole app moves like the same material.
+enum Motion {
+    static let press = Animation.spring(duration: 0.18, bounce: 0.3)
+    static let snappy = Animation.spring(duration: 0.32, bounce: 0.22)
+    static let settle = Animation.spring(duration: 0.55, bounce: 0.28)
+    static let drift = Animation.spring(duration: 0.9, bounce: 0.12)
+    /// Use in place of any spring when Reduce Motion is on.
+    static let reduced = Animation.easeOut(duration: 0.2)
+}
+
+extension Color {
+    init(light: UInt32, dark: UInt32) {
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
+    }
+}
+
+private extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                  blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+}
