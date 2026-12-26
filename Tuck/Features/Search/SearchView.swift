@@ -109,7 +109,9 @@ private struct SearchScreen: View {
             router.pendingQuery = nil
             focused = true
         }
-        .onChange(of: query) { _, _ in position.scrollTo(edge: .top) }
+        .onChange(of: query) { _, _ in
+            if !atTop { position.scrollTo(edge: .top) }
+        }
         .task(id: request) { [request] in await search(request) }
         .sensoryFeedback(.impact(weight: .light), trigger: ranking?.answer?.itemID) { _, id in id != nil }
     }
@@ -189,7 +191,6 @@ private struct SearchScreen: View {
                         .transition(.opacity)
                 }
             }
-            .id(reduceMotion ? ranking.request.text : "")
             .id(reduceMotion ? hero?.id : nil)
             .allowsHitTesting(ranking.request == request)
             .accessibilityHidden(ranking.request != request)
