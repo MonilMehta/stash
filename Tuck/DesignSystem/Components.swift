@@ -1,96 +1,156 @@
 import SwiftUI
 
-// Baseline versions. The signatures are the contract; the design-system owner upgrades the insides.
-
-/// An item as a die-cut sticker, falling back to a rounded photo when there is no cutout.
-struct StickerView: View {
-    let photoFile: String
-    let stickerFile: String?
-    var maxPixel: CGFloat = 500
-    @State private var image: UIImage?
-
-    init(item: Item, maxPixel: CGFloat = 500) {
-        photoFile = item.photoFile
-        stickerFile = item.stickerFile
-        self.maxPixel = maxPixel
-    }
-
-    var body: some View {
-        ZStack {
-            if let image {
-                StickerImage(image: image, isCutout: stickerFile != nil)
-            } else {
-                RoundedRectangle(cornerRadius: Theme.Radius.m).fill(Theme.sunken)
-            }
-        }
-        .task(id: stickerFile ?? photoFile) {
-            image = await ImageStore.shared.thumbnail(stickerFile ?? photoFile, maxPixel: maxPixel)
-        }
-    }
-}
-
-/// Same look from an in-memory image (used during capture).
-struct StickerImage: View {
-    let image: UIImage
-    var isCutout = true
-
-    var body: some View {
-        Image(uiImage: image).resizable().scaledToFit()
-            .clipShape(.rect(cornerRadius: isCutout ? 0 : Theme.Radius.m))
-            .shadow(color: .black.opacity(0.18), radius: 8, y: 5)
-    }
-}
-
 /// Butter luggage tag. Only ever used for locations.
 struct PlaceTag: View {
     let text: String
     var symbol: String = "mappin"
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var angle = -4.0
+
     var body: some View {
-        Label(text, systemImage: symbol)
-            .font(.subheadline.weight(.semibold))
-            .lineLimit(1)
-            .foregroundStyle(Theme.onButter)
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .background(Theme.butter, in: .capsule)
+        let swing = reduceMotion ? 0 : angle
+        ViewThatFits(in: .horizontal) {
+            if !symbol.isEmpty {
+                HStack(spacing: 5) {
+                    Image(systemName: symbol)
+                        .imageScale(.small)
+                        .accessibilityHidden(true)
+                    Text(text)
+                }
+                .fixedSize()
+            }
+            Text(text)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Theme.onButter)
+        .contentTransition(.opacity)
+        .animation(Motion.reduced, value: text)
+        .padding(.leading, 22)
+        .padding(.trailing, 12)
+        .padding(.vertical, 7)
+        .background {
+            PlaceTagShape()
+                .fill(Theme.butter, style: FillStyle(eoFill: true))
+                .shadow(color: Theme.shadow.opacity(0.14), radius: 1, y: 1)
+        }
+        .visualEffect { tag, geometry in
+            let pivot = PlaceTagShape.holeX / max(geometry.size.width, 1)
+            return tag.rotationEffect(.degrees(swing), anchor: UnitPoint(x: pivot, y: 0.5))
+        }
+        .frame(minHeight: 44)
+        .contentShape(.rect)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(text))
+        .onAppear { withAnimation(Motion.settle) { angle = 0 } }
+        .onDisappear { angle = -4 }
+        .onChange(of: text) {
+            guard !reduceMotion else { return }
+            withAnimation(Motion.press) { angle = -3.5 } completion: {
+                withAnimation(Motion.settle) { angle = 0 }
+            }
+        }
     }
 }
 
-/// Main call to action: cobalt, full width.
+private nonisolated struct PlaceTagShape: Shape {
+    static let holeX: CGFloat = 11
+    var layoutDirectionBehavior: LayoutDirectionBehavior { .mirrors }
+
+    func path(in rect: CGRect) -> Path {
+        let cut = min(10, rect.height * 0.3)
+        let left = rect.minX, right = rect.maxX, top = rect.minY, bottom = rect.maxY
+        let points = [
+            CGPoint(x: left, y: top + cut), CGPoint(x: left + cut, y: top),
+            CGPoint(x: right, y: top), CGPoint(x: right, y: bottom),
+            CGPoint(x: left + cut, y: bottom), CGPoint(x: left, y: bottom - cut)
+        ]
+        var path = Path()
+        path.move(to: CGPoint(x: left, y: rect.midY))
+        for (index, point) in points.enumerated() {
+            path.addArc(tangent1End: point, tangent2End: points[(index + 1) % points.count],
+                        radius: point.x == right ? 7 : 4)
+        }
+        path.closeSubpath()
+        path.addEllipse(in: CGRect(x: left + Self.holeX - 3, y: rect.midY - 3, width: 6, height: 6))
+        return path
+    }
+}
+
+/// Main call to action. Keep the label legible even if it wraps.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
+        let pressed = isEnabled && configuration.isPressed
         configuration.label
             .font(.headline)
-            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(Theme.white)
+            .padding(.horizontal, Theme.Space.l)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Theme.cobaltFill, in: .capsule)
-            .opacity(isEnabled ? 1 : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(Motion.press, value: configuration.isPressed)
+            .background {
+                RoundedRectangle(cornerRadius: 28)
+                    .fill(Theme.cobaltFill)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 28)
+                            .fill(Theme.shadow.opacity(pressed ? 0.16 : 0))
+                    }
+                    .shadow(color: Theme.cobaltFill.opacity(pressed ? 0 : 0.18), radius: 5, y: 3)
+            }
+            .contentShape(.rect(cornerRadius: 28))
+            .opacity(isEnabled ? 1 : 0.45)
+            .scaleEffect(pressed && !reduceMotion ? 0.975 : 1)
+            .animation(reduceMotion ? Motion.reduced : (pressed ? Motion.press : Motion.snappy), value: pressed)
     }
 }
 
 /// For tappable cards, chips and stickers.
 struct PressableStyle: ButtonStyle {
     var scale: CGFloat = 0.95
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
+        let pressed = isEnabled && configuration.isPressed
         configuration.label
-            .scaleEffect(configuration.isPressed ? scale : 1)
-            .animation(Motion.press, value: configuration.isPressed)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
+            .opacity(isEnabled ? (pressed ? 0.78 : 1) : 0.45)
+            .scaleEffect(pressed && !reduceMotion ? scale : 1)
+            .animation(reduceMotion ? Motion.reduced : (pressed ? Motion.press : Motion.snappy), value: pressed)
     }
 }
 
-/// Scanning light that sweeps a photo while it is being read. `regions` are normalised text boxes.
-struct ScanOverlay: View {
-    var regions: [CGRect]
-    var isActive: Bool
-    var body: some View { Color.clear }
+#Preview("Place tag and pressable style") {
+    @Previewable @State var moved = false
+    VStack(spacing: Theme.Space.l) {
+        Button {
+            moved.toggle()
+        } label: {
+            PlaceTag(text: moved ? "Desk drawer" : "Hallway", symbol: moved ? "desktopcomputer" : "door.left.hand.closed")
+        }
+        .buttonStyle(PressableStyle())
+        PlaceTag(text: "Bedroom wardrobe · Second shelf on the left")
+            .dynamicTypeSize(.accessibility2)
+    }
+    .padding()
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(Theme.canvas)
 }
 
-extension View {
-    /// Staggered entrance for list and grid children.
-    func arrive(index: Int) -> some View { self }
-    /// One-shot glint across a surface each time `trigger` changes.
-    func glint(trigger: some Equatable) -> some View { self }
+#Preview("Primary button") {
+    VStack {
+        Button("Tuck it away") {}
+        Button("Move it") {}.disabled(true)
+        Button("Tuck it away") {}.dynamicTypeSize(.accessibility5)
+    }
+    .buttonStyle(PrimaryButtonStyle())
+    .padding()
+    .background(Theme.canvas)
 }

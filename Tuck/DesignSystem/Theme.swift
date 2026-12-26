@@ -14,6 +14,10 @@ enum Theme {
     static let sunken = Color(light: 0xD9DFEC, dark: 0x0F1326)
     static let ink = Color(light: 0x0E1230, dark: 0xF1F3FF)
     static let inkSoft = Color(light: 0x535A7A, dark: 0xA3AAC9)
+    static let white = Color.white
+    static let paper = Color(light: 0xFFFFFF, dark: 0xF0F3FF)
+    static let paperEdge = Color(light: 0xCCD3E3, dark: 0xA8B2CE)
+    static let shadow = Color(light: 0x0E1230, dark: 0x020411)
 
     enum Space { static let xs = 4.0, s = 8.0, m = 16.0, l = 24.0, xl = 40.0 }
     enum Radius { static let s = 12.0, m = 20.0, l = 32.0 }
