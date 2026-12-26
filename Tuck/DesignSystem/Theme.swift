@@ -35,6 +35,8 @@ enum Motion {
     static let press = Animation.spring(duration: 0.18, bounce: 0.3)
     static let snappy = Animation.spring(duration: 0.32, bounce: 0.22)
     static let settle = Animation.spring(duration: 0.55, bounce: 0.28)
+    // The pocket catches the sticker. A spring would overshoot its opening.
+    static let tuck = Animation.timingCurve(0.32, 0.08, 0.44, 1, duration: 0.36)
     static let drift = Animation.spring(duration: 0.9, bounce: 0.12)
     /// Use in place of any spring when Reduce Motion is on.
     static let reduced = Animation.easeOut(duration: 0.2)

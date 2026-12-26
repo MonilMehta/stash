@@ -23,6 +23,7 @@ final class CaptureModel {
     private(set) var readingFailed = false
     private(set) var draft = CaptureAnalysis.empty
     private(set) var knownPlaces: [String] = []
+    private(set) var isWriting = false
     private(set) var savedID: UUID?
     var errorMessage: String?
     var wantsReminder = false
@@ -32,7 +33,9 @@ final class CaptureModel {
     private var scanned = false
 
     var saving: Bool { savedID != nil }
-    var readyToReveal: Bool { phase == .scanning && (cutout != nil || !reading) }
+    // The first draft follows the cutout decision and contains the OCR and a usable name.
+    var readyToReveal: Bool { phase == .scanning && (!draft.title.isEmpty || !reading) }
+    var canSave: Bool { phase == .editing && !isWriting && !title.trimmed.isEmpty }
 
     // Nil means untouched. An empty string (or a deliberately removed date)
     // is an edit too, even if the analyzer later supplies a better guess.
@@ -59,7 +62,12 @@ final class CaptureModel {
         set { editedPlace = newValue }
     }
     var spot: String {
-        get { editedSpot ?? draft.suggestedSpot ?? "" }
+        get {
+            if let editedSpot { return editedSpot }
+            guard let suggestedPlace = draft.suggestedPlace,
+                  place.trimmed.localizedCaseInsensitiveCompare(suggestedPlace) == .orderedSame else { return "" }
+            return draft.suggestedSpot ?? ""
+        }
         set { editedSpot = newValue }
     }
     var merchant: String {
@@ -151,14 +159,16 @@ final class CaptureModel {
         }
     }
 
-    func makePrint() async {
+    func makePrint(reduceMotion: Bool) async {
         // Give the still a frame at preview scale, then let the print settle.
-        // A fast analyzer or an immediate save can arrive during either step.
         do {
-            try await Task.sleep(for: .milliseconds(55))
-            guard phase == .frozen else { return }
-            phase = .printing
-            try await Task.sleep(for: .milliseconds(320))
+            if phase == .frozen {
+                if !reduceMotion { try await Task.sleep(for: .milliseconds(55)) }
+                guard phase == .frozen else { return }
+                phase = .printing
+            }
+            guard phase == .printing else { return }
+            if !reduceMotion { try await Task.sleep(for: .milliseconds(160)) }
             if phase == .printing { phase = .scanning }
         } catch {}
     }
@@ -172,22 +182,28 @@ final class CaptureModel {
         analysisTask?.cancel()
     }
 
-    func save(to store: ItemStore) async {
-        guard let photo, !saving else { return }
+    func save(to store: ItemStore, reduceMotion: Bool) async {
+        guard let photo, canSave else { return }
+        // Freeze the reviewed fields while compression runs off the main actor.
+        // Keep the editor in place until the item has been committed.
+        isWriting = true
+        errorMessage = nil
+        cancel()
         let item: Item
         do {
-            item = try store.add(photo: photo, sticker: cutout?.image, analysis: analysisForSave,
-                                 placeName: place, spot: spot)
+            item = try await store.addFromCapture(photo: photo, sticker: cutout?.image, analysis: analysisForSave,
+                                                  placeName: place, spot: spot)
         } catch {
+            isWriting = false
             errorMessage = "Couldn’t save this photo. Check your free space and try again."
             return
         }
-        cancel()
+        isWriting = false
         savedID = item.id
         phase = .folding
-        try? await Task.sleep(for: .milliseconds(160))
+        if !reduceMotion { try? await Task.sleep(for: .milliseconds(160)) }
         phase = .tucking
-        try? await Task.sleep(for: .milliseconds(360))
+        if !reduceMotion { try? await Task.sleep(for: .milliseconds(360)) }
         phase = .tucked
 
         if wantsReminder, let reminder = reminder() {

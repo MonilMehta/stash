@@ -9,10 +9,11 @@ struct CaptureHero: View {
     let top: CGFloat
     let pocketY: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var swept = false
 
     private var flying: Bool { model.phase == .tucking || model.phase == .tucked }
     private var lifted: Bool { model.phase == .editing || model.saving }
-    private var scanning: Bool { model.phase == .printing || model.phase == .scanning }
+    private var scanning: Bool { model.phase == .scanning }
     private var angle: Double {
         let image = model.cutout?.image ?? photo
         let seed = image.width &* 31 &+ image.height
@@ -32,20 +33,30 @@ struct CaptureHero: View {
             }
             .frame(width: size.width, height: size.height)
             .scaleEffect(!reduceMotion && flying ? 0.2 : 1)
+            .rotationEffect(.degrees(!reduceMotion && flying ? -angle * 2 : 0))
             .offset(y: !reduceMotion && flying ? pocketY - top - center.y : 0)
             .opacity(model.phase == .tucked || (flying && reduceMotion) ? 0 : 1)
-            .animation(reduceMotion ? Motion.reduced : Motion.snappy, value: flying)
+            .animation(reduceMotion ? Motion.reduced : Motion.tuck, value: flying)
             .animation(reduceMotion ? Motion.reduced : Motion.settle, value: lifted)
             .animation(reduceMotion ? Motion.reduced : Motion.snappy, value: model.phase == .frozen)
         }
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.cutout != nil && lifted ? "Item sticker" : "Captured photo")
-        .task { await model.makePrint() }
-        .task(id: model.readyToReveal) {
-            guard model.readyToReveal else { return }
-            // Present the cutout at its registered size before moving it.
-            do { try await Task.sleep(for: .milliseconds(34)) } catch { return }
+        .task { await model.makePrint(reduceMotion: reduceMotion) }
+        .task(id: scanning) {
+            guard scanning else { return }
+            if !reduceMotion {
+                do { try await Task.sleep(for: .seconds(ScanOverlay.sweepDuration + 0.04)) }
+                catch { return }
+            }
+            swept = true
+        }
+        .task(id: model.readyToReveal && swept) {
+            guard model.readyToReveal && swept else { return }
+            if !reduceMotion && model.cutout != nil {
+                do { try await Task.sleep(for: .milliseconds(55)) } catch { return }
+            }
             model.reveal()
         }
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.8), trigger: model.phase) { _, new in
@@ -62,11 +73,11 @@ struct CaptureHero: View {
         return Image(decorative: photo, scale: 1)
             .resizable()
             .frame(width: size.width, height: size.height)
-            .overlay { ScanOverlay(regions: model.regions, isActive: scanning && !reduceMotion) }
+            .scanning(scanning, regions: model.regions)
             .clipShape(.rect(cornerRadius: full ? 0 : 9))
             .padding(full ? 0 : 7)
             .background(Theme.surface, in: .rect(cornerRadius: Theme.Radius.m - 4))
-            .shadow(color: Theme.ink.opacity(full ? 0 : 0.15), radius: 10, y: 6)
+            .shadow(color: Theme.shadow.opacity(full ? 0 : 0.18), radius: 10, y: 6)
             .rotationEffect(.degrees(reduceMotion || !lifted ? 0 : behind ? -angle * 1.6 : angle))
             .scaleEffect(reduceMotion || !lifted ? 1 : behind ? 0.82 : 1.045)
             .opacity(frozen && reduceMotion ? 0 : behind ? 0.16 : 1)
@@ -81,12 +92,17 @@ struct CaptureHero: View {
         let origin = CGPoint(x: center.x + (frame.midX - 0.5) * print.width,
                              y: center.y + (frame.midY - 0.5) * print.height)
         let source = CGSize(width: frame.width * print.width, height: frame.height * print.height)
-        let target = fit(cutout.image, in: CGSize(width: size.width * 0.81, height: size.height - 8))
+        let rim = StickerSpec.rim * 2
+        let target = fit(cutout.image, in: CGSize(width: size.width * 0.81 - rim, height: size.height - rim - 8))
         let centered = lifted || reduceMotion
         return StickerImage(image: UIImage(cgImage: cutout.image))
-            .frame(width: centered ? target.width : source.width, height: centered ? target.height : source.height)
+            // Keep the die-cut raster fixed while the registered subject lifts off.
+            .frame(width: target.width + rim, height: target.height + rim)
+            .scaleEffect(x: centered ? 1 : source.width / target.width,
+                         y: centered ? 1 : source.height / target.height)
             .rotationEffect(.degrees(lifted && !reduceMotion ? angle : 0))
-            .opacity(lifted || (model.phase == .scanning && !reduceMotion) ? 1 : 0)
+            .opacity(lifted || (swept && !reduceMotion) ? 1 : 0)
+            .glint(trigger: lifted)
             .position(centered ? center : origin)
     }
 

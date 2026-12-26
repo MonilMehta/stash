@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Use over the displayed image bounds. Regions follow AnalysisEvent's top-left origin.
 struct ScanOverlay: View {
+    static let sweepDuration = 0.62
     var regions: [CGRect]
     var isActive: Bool
 
@@ -37,7 +38,8 @@ private struct PhotoScan: ViewModifier {
         TimelineView(.animation(paused: !running)) { tick in
             let elapsed = max(0, tick.date.timeIntervalSince(start ?? tick.date))
             // Let the last trace fade off the bottom before wrapping around.
-            let phase = CGFloat(elapsed.truncatingRemainder(dividingBy: 2.25) / 1.5) - 0.1
+            let duration = ScanOverlay.sweepDuration
+            let phase = CGFloat(elapsed.truncatingRemainder(dividingBy: duration + 0.32) / duration) - 0.035
             content
                 .distortionEffect(
                     ShaderLibrary.default.tuckScanRefraction(.boundingRect, .float(phase)),

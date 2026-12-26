@@ -16,6 +16,8 @@ final class AppRouter {
     var pendingQuery: String?
     /// Set right after saving so Home can play the "tucked in" arrival, then clears it.
     var justAdded: UUID?
+    /// The cover's binding changes before its exit transition has finished.
+    var captureDismissed = true
 
     func open(_ route: Route) {
         isCapturing = false

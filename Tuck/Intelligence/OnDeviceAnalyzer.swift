@@ -74,8 +74,12 @@ nonisolated struct CaptureNaming {
 
     func name(_ image: CGImage, draft: @Sendable (CaptureAnalysis) -> Void) async -> CaptureAnalysis {
         let base = fallback
+        guard !Task.isCancelled else { return base }
+        // Vision has already finished lifting and reading. Let the user review and save
+        // those results while the language model refines the name and location.
+        draft(base)
         let model = SystemLanguageModel.default
-        guard !Task.isCancelled, case .available = model.availability else { return base }
+        guard case .available = model.availability else { return base }
 
         if #available(iOS 27, *), model.capabilities.contains(.vision),
            let small = Self.thumbnail(image) {
@@ -154,7 +158,10 @@ nonisolated struct CaptureNaming {
             for try await update in updates {
                 try Task.checkCancellation()
                 last = update
+                // A draft is now saveable. Wait for the next field before publishing
+                // a streamed title, which can otherwise end halfway through a word.
                 guard let fields = try? NamedCapture.PartiallyGenerated(update),
+                      update.isComplete || fields.aliases != nil,
                       let rawKind = fields.kind, let kind = ItemKind(rawValue: rawKind) else { continue }
                 let paper = base.kind.isPaper || kind.isPaper
                 guard let title = usableTitle(fields.title, paper: paper) else { continue }

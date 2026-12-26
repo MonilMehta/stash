@@ -27,11 +27,12 @@ struct HomeStickers: View {
                 StickerLayout(page: page, typeSize: typeSize, gap: Theme.Space.m, rowGap: Theme.Space.l) {
                     ForEach(group, id: \.id) { item in
                         let waiting = item.id == incoming && item.id != landing
-                        if !waiting || reduceMotion {
-                            tile(item)
-                                .opacity(waiting ? 0 : 1)
-                                .transition(item.id == incoming ? drop : .identity)
-                        }
+                        // Reserve the landing spot during cover dismissal. Removing this
+                        // child would re-pack every column twice and unload its artwork.
+                        tile(item, waiting: waiting)
+                            .opacity(waiting ? 0 : 1)
+                            .allowsHitTesting(!waiting)
+                            .accessibilityHidden(waiting)
                     }
                 }
             }
@@ -55,20 +56,12 @@ struct HomeStickers: View {
         }
     }
 
-    private var drop: AnyTransition {
-        if reduceMotion { return .opacity }
-        return .asymmetric(
-            insertion: .offset(y: -145).combined(with: .scale(scale: 1.24)).combined(with: .opacity),
-            removal: .opacity
-        )
-    }
-
-    private func tile(_ item: Item) -> some View {
+    private func tile(_ item: Item, waiting: Bool) -> some View {
         let favorite = item.isFavorite ? "Remove from favourites" : "Favourite"
         return Button {
             router.open(.item(item.id))
         } label: {
-            HomeStickerLabel(item: item)
+            HomeStickerLabel(item: item, waiting: waiting)
         }
         .buttonStyle(PressableStyle())
         .accessibilityLabel([item.title, item.whereabouts, item.isFavorite ? "Favourite" : ""]
@@ -85,14 +78,11 @@ struct HomeStickers: View {
     }
 
     private func toggleFavorite(_ item: Item) {
-        let previousDate = item.updatedAt
         item.isFavorite.toggle()
         do {
             try store.commit(item)
             changedFavorite.toggle()
         } catch {
-            item.isFavorite.toggle()
-            item.updatedAt = previousDate
             failure = "Your favourites are unchanged. Check your iPhone storage and try again."
         }
     }
@@ -102,7 +92,6 @@ struct HomeStickers: View {
             try store.delete(item)
             deleted.toggle()
         } catch {
-            store.context.rollback()
             failure = "The item couldn’t be deleted. Check your iPhone storage and try again."
         }
     }
@@ -110,7 +99,9 @@ struct HomeStickers: View {
 
 private struct HomeStickerLabel: View {
     let item: Item
+    let waiting: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let heightRatio = 0.76 + CGFloat(item.id.uuid.1) / 750
@@ -118,7 +109,10 @@ private struct HomeStickerLabel: View {
             StickerView(item: item)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .aspectRatio(1 / heightRatio, contentMode: .fit)
-                .rotationEffect(.degrees(Double(item.id.uuid.0) / 25.5 - 5))
+                .rotationEffect(.degrees(waiting && !reduceMotion ? -10 : 0))
+                .scaleEffect(waiting && !reduceMotion ? 1.22 : 1)
+                .offset(y: waiting && !reduceMotion ? -96 : 0)
+                .glint(trigger: waiting)
                 .padding(.horizontal, Theme.Space.xs)
                 .padding(.bottom, Theme.Space.s)
             HStack(alignment: .firstTextBaseline, spacing: Theme.Space.xs) {

@@ -90,13 +90,18 @@ nonisolated struct OnDeviceAnalyzerTests {
                                              bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
         let image = try #require(context.makeImage())
         var sawRegions = false
+        var sawDraft = false
         var finished = false
         for try await event in OnDeviceAnalyzer().analyze(image, knownPlaces: []) {
             #expect(!finished)
             switch event {
             case .textRegions: sawRegions = true
-            case .finished(let result):
+            case .draft(let draft):
                 #expect(sawRegions)
+                #expect(!draft.title.isEmpty)
+                sawDraft = true
+            case .finished(let result):
+                #expect(sawDraft)
                 #expect(!result.title.isEmpty)
                 finished = true
             default: break

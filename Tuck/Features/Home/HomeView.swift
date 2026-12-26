@@ -15,6 +15,11 @@ struct HomeView: View {
         ZStack(alignment: .bottom) {
             // Only the visible layer should claim the navigation zoom sources.
             HomeCollection(items: items, zoom: searching ? inactiveZoom : zoom, compactDock: $compactDock)
+                .safeAreaInset(edge: .bottom, spacing: Theme.Space.m) {
+                    if !searching && !items.isEmpty {
+                        HomeDock(zoom: zoom, compact: compactDock)
+                    }
+                }
                 .ignoresSafeArea(.keyboard)
                 .scaleEffect(searching && !reduceMotion ? 0.94 : 1)
                 .opacity(searching ? 0 : 1)
@@ -24,19 +29,13 @@ struct HomeView: View {
             if searching {
                 SearchView(zoom: zoom)
                     .zIndex(2)
-            } else if !items.isEmpty {
-                HomeDock(zoom: zoom, compact: compactDock)
-                    .ignoresSafeArea(.keyboard)
-                    .zIndex(1)
             }
         }
         .background(Theme.canvas.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .animation(reduceMotion ? Motion.reduced : Motion.snappy, value: searching)
+        // When capture succeeds, switch the background before the cover lifts.
+        .animation(router.captureDismissed ? (reduceMotion ? Motion.reduced : Motion.snappy) : nil, value: searching)
         .sensoryFeedback(.impact(weight: .light), trigger: router.isCapturing) { _, capturing in capturing }
-        .onChange(of: router.justAdded, initial: true) { _, id in
-            if id != nil { router.isSearching = false }
-        }
     }
 }
 
@@ -61,7 +60,7 @@ private struct HomeCollection: View {
                             .frame(minHeight: max(0, geometry.size.height - 112))
                     } else {
                         HomeStickers(items: items, zoom: zoom, incoming: router.justAdded, landing: landing)
-                            .padding(.bottom, 100)
+                            .padding(.bottom, Theme.Space.l)
                     }
                 }
                 .padding(.horizontal, Theme.Space.m)
@@ -78,15 +77,15 @@ private struct HomeCollection: View {
                 if compact != compactDock { compactDock = compact }
             }
         }
-        .task(id: arrival) {
-            guard let arrival else { return }
+        .onChange(of: router.justAdded, initial: true) { _, id in
+            guard id != nil else { return }
             position.scrollTo(edge: .top)
             compactDock = false
-            // Warm the same thumbnail the tile will use while the cover lifts.
-            if let item = items.first(where: { $0.id == arrival }) {
-                _ = await ImageStore.shared.thumbnail(item.stickerFile ?? item.photoFile, maxPixel: 500)
-            }
-            try? await Task.sleep(for: .milliseconds(60))
+        }
+        .task(id: arrival) {
+            guard let arrival else { return }
+            // Let the scroll position and the hidden first tile settle for a frame.
+            try? await Task.sleep(for: .milliseconds(34))
             guard !Task.isCancelled else { return }
             withAnimation(reduceMotion ? Motion.reduced : Motion.settle) {
                 landing = arrival
@@ -101,7 +100,7 @@ private struct HomeCollection: View {
     }
 
     private var arrival: UUID? {
-        guard let id = router.justAdded, !router.isCapturing, !router.isSearching,
+        guard let id = router.justAdded, router.captureDismissed, !router.isCapturing, !router.isSearching,
               router.path.isEmpty, items.contains(where: { $0.id == id }) else { return nil }
         return id
     }

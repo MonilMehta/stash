@@ -13,6 +13,12 @@ enum SampleLibrary {
         let tags, aliases: [String]
         let place, spot: String
         var text = "", merchant: String?, amount: String?, expiresInDays: Int?
+
+        func analysis(document: DocumentFacts?, recognizedText: String = "") -> CaptureAnalysis {
+            CaptureAnalysis(title: title, details: details, kind: kind, tags: tags, aliases: aliases,
+                            recognizedText: recognizedText.isEmpty ? text : recognizedText,
+                            suggestedPlace: nil, suggestedSpot: nil, document: document)
+        }
     }
 
     nonisolated static let samples: [Sample] = [
@@ -23,7 +29,8 @@ enum SampleLibrary {
                text: "PASSPORT", expiresInDays: 74),
         Sample(file: "sample-receipt", title: "Headphones receipt", details: "Receipt for wireless headphones, one year warranty.",
                kind: .warranty, tags: ["warranty", "electronics"], aliases: ["bill", "invoice"], place: "Desk", spot: "Second drawer",
-               text: "NORTHSIDE AUDIO WIRELESS HEADPHONES TOTAL 249.00 1 YEAR WARRANTY", merchant: "Northside Audio", amount: "$249.00", expiresInDays: 21),
+               text: "NORTHSIDE AUDIO\n12 Dec 2026\nWireless Headphones\nTOTAL $249.00\n1 YEAR WARRANTY",
+               merchant: "Northside Audio", amount: "$249.00", expiresInDays: 21),
         Sample(file: "sample-headphones", title: "Headphones", details: "Over-ear wireless headphones.", kind: .object,
                tags: ["audio"], aliases: ["headset", "cans"], place: "Backpack", spot: "Front pocket"),
         Sample(file: "sample-charger", title: "Laptop charger", details: "White USB-C charger with a coiled cable.", kind: .object,
@@ -54,17 +61,19 @@ enum SampleLibrary {
             guard let photo = image(sample.file) else { continue }
             let sticker = sample.kind.isPaper ? nil : sticker(sample.file)
             let expiry = sample.expiresInDays.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: .now) }
-            let analysis = CaptureAnalysis(title: sample.title, details: sample.details, kind: sample.kind, tags: sample.tags,
-                                           aliases: sample.aliases, recognizedText: sample.text, suggestedPlace: nil, suggestedSpot: nil,
-                                           document: DocumentFacts(merchant: sample.merchant, amount: sample.amount, purchaseDate: nil, expiryDate: expiry))
+            let analysis = sample.analysis(document: DocumentFacts(merchant: sample.merchant, amount: sample.amount,
+                                                                   purchaseDate: nil, expiryDate: expiry))
             _ = try? services.store.add(photo: photo, sticker: sticker, analysis: analysis, placeName: sample.place, spot: sample.spot)
         }
     }
 }
 
 #if targetEnvironment(simulator)
-/// Runs the real analyzer, adding the prepared cutout when the photo is one of the samples.
+/// Run Vision on every photo. For bundled examples the simulator can also show
+/// the prepared cutout and name without requiring Apple Intelligence.
 nonisolated struct SimulatorAnalyzer: PhotoAnalyzing {
+    var analyzer: any PhotoAnalyzing = OnDeviceAnalyzer()
+
     private static let frames: [String: CGRect] = [
         "sample-keys": CGRect(x: 0.0983, y: 0.1906, width: 0.8325, height: 0.6437),
         "sample-headphones": CGRect(x: 0.0458, y: 0.13, width: 0.9, height: 0.7619),
@@ -76,15 +85,24 @@ nonisolated struct SimulatorAnalyzer: PhotoAnalyzing {
         AsyncThrowingStream { output in
             let worker = Task.detached {
                 do {
-                    let match = Self.frames.first { Self.isSame(SampleLibrary.image($0.key), image) }
-                    var lifted = false
-                    for try await event in OnDeviceAnalyzer().analyze(image, knownPlaces: knownPlaces) {
-                        if case .sticker = event { lifted = true }
-                        output.yield(event)
-                        if case .textRegions = event, !lifted, let match, let sticker = SampleLibrary.sticker(match.key) {
-                            try await Task.sleep(for: .milliseconds(700))
-                            output.yield(.sticker(sticker, frame: match.value))
-                            lifted = true
+                    let sample = Self.sample(for: image)
+                    var prepared = false
+                    for try await event in analyzer.analyze(image, knownPlaces: knownPlaces) {
+                        try Task.checkCancellation()
+                        guard let sample else { output.yield(event); continue }
+                        switch event {
+                        case .textRegions:
+                            output.yield(event)
+                            if let frame = Self.frames[sample.file], let sticker = SampleLibrary.sticker(sample.file) {
+                                output.yield(.sticker(sticker, frame: frame))
+                                prepared = true
+                            }
+                        case .sticker:
+                            if !prepared && !sample.kind.isPaper { output.yield(event) }
+                        case .draft(let analysis):
+                            output.yield(.draft(Self.review(analysis, sample: sample)))
+                        case .finished(let analysis):
+                            output.yield(.finished(Self.review(analysis, sample: sample)))
                         }
                     }
                     output.finish()
@@ -94,9 +112,25 @@ nonisolated struct SimulatorAnalyzer: PhotoAnalyzing {
         }
     }
 
-    private static func isSame(_ a: CGImage?, _ b: CGImage) -> Bool {
-        guard let a, let x = grid(a), let y = grid(b) else { return false }
-        return zip(x, y).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) } < x.count * 6
+    private static func review(_ analysis: CaptureAnalysis, sample: SampleLibrary.Sample) -> CaptureAnalysis {
+        var document: DocumentFacts?
+        if sample.kind.isPaper {
+            // The receipt shows a real purchase date. Relative demo expiries and
+            // example locations are only for a library launched with -seed.
+            var facts = DocumentEvidence(text: sample.text, locale: Locale(identifier: "en_US")).facts
+            facts.merchant = sample.merchant
+            document = facts
+        }
+        return sample.analysis(document: document, recognizedText: analysis.recognizedText)
+    }
+
+    private static func sample(for image: CGImage) -> SampleLibrary.Sample? {
+        guard let pixels = grid(image) else { return nil }
+        return SampleLibrary.samples.first { sample in
+            guard let original = SampleLibrary.image(sample.file),
+                  original.width == image.width, original.height == image.height else { return false }
+            return grid(original) == pixels
+        }
     }
 
     private static func grid(_ image: CGImage) -> [UInt8]? {

@@ -8,8 +8,10 @@ struct CaptureEditor: View {
     @Bindable var model: CaptureModel
     @FocusState.Binding var focus: CaptureField?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let visible = model.phase == .editing || model.saving
         VStack(spacing: Theme.Space.m) {
             VStack(spacing: 0) {
                 CaptureTitle(model: model, focus: $focus)
@@ -23,6 +25,9 @@ struct CaptureEditor: View {
             .opacity(model.saving ? 0 : 1)
 
             CaptureLuggageTag(model: model, focus: $focus)
+                .rotationEffect(.degrees(visible || reduceMotion ? 0 : -5), anchor: .topLeading)
+                .offset(y: visible || reduceMotion ? 0 : 16)
+                .animation(reduceMotion ? Motion.reduced : Motion.settle.delay(0.07), value: visible)
 
             if model.kind.isPaper || model.expiry != nil {
                 CapturePaperFields(model: model, focus: $focus)
@@ -34,8 +39,18 @@ struct CaptureEditor: View {
         .padding(.bottom, Theme.Space.l)
         .animation(Motion.reduced, value: model.kind.isPaper)
         .animation(Motion.reduced, value: model.saving)
-        .opacity(model.phase == .frozen ? 0 : 1)
-        .animation(Motion.reduced, value: model.phase == .frozen)
+        .opacity(visible ? 1 : 0)
+        .animation(Motion.reduced, value: visible)
+        .allowsHitTesting(visible && !model.isWriting && !model.saving)
+        .accessibilityHidden(!visible || model.saving)
+        .overlay(alignment: .top) {
+            if model.phase == .scanning {
+                ProgressView("Reading photo…")
+                    .tint(Theme.cobalt)
+                    .foregroundStyle(Theme.inkSoft)
+                    .transition(.opacity)
+            }
+        }
     }
 
     private var classification: some View {
@@ -81,20 +96,21 @@ private struct CaptureTitle: View {
     var body: some View {
         let immediate = reduceMotion || voiceOver || model.titleEdited || focus == .title
         let text = Binding(get: { immediate ? model.title : typed }, set: { model.title = $0 })
-        TextField("Name this item", text: text, axis: .vertical)
+        TextField(model.title.isEmpty ? "Name this item" : "", text: text, axis: .vertical)
             .font(.display(.title2))
             .foregroundStyle(Theme.ink)
             .multilineTextAlignment(.center)
             .focused($focus, equals: .title)
             .frame(minHeight: 44)
             .accessibilityLabel("Item name")
-            .task(id: model.title) {
+            .task(id: model.phase == .editing ? model.title : nil) {
+                guard model.phase == .editing else { return }
                 guard !immediate else { typed = model.title; return }
                 let title = model.title
                 // Keep any common prefix as streamed guesses get revised.
                 typed = typed.commonPrefix(with: title)
                 let suffix = title.dropFirst(typed.count)
-                let delay = min(32, 430 / max(1, suffix.count))
+                let delay = min(28, 300 / max(1, suffix.count))
                 for letter in suffix {
                     guard !Task.isCancelled else { return }
                     typed.append(letter)
@@ -209,7 +225,7 @@ private struct CapturePaperFields: View {
 
     var body: some View {
         VStack(spacing: Theme.Space.xs) {
-            if model.kind.isPaper {
+            if model.kind == .receipt || model.kind == .warranty || !model.merchant.isEmpty || !model.amount.isEmpty {
                 row("Merchant") {
                     TextField("Add merchant", text: $model.merchant)
                         .focused($focus, equals: .merchant)

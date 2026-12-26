@@ -12,13 +12,11 @@ struct CaptureViewfinder: View {
     @Environment(\.openURL) private var openURL
     @State private var selection: PhotosPickerItem?
     @State private var shutter = false
+    @State private var showingProgress = false
 
     var body: some View {
         ZStack {
-            if model.phase == .loading {
-                ProgressView("Opening photo…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if camera.status == .ready {
+            if camera.status == .ready {
                 CapturePreview(camera: camera, close: close)
                     .ignoresSafeArea()
                     .overlay { Theme.ink.opacity(shutter ? 0.48 : 0).allowsHitTesting(false).ignoresSafeArea() }
@@ -31,6 +29,21 @@ struct CaptureViewfinder: View {
             }
         }
         .disabled(model.phase != .viewfinder)
+        .overlay {
+            if showingProgress {
+                ProgressView("Opening photo…")
+                    .padding(Theme.Space.l)
+                    .background(.regularMaterial, in: .rect(cornerRadius: Theme.Radius.m))
+                    .transition(.opacity)
+            }
+        }
+        .task(id: model.phase) {
+            // Keep the sample tray in place for fast loads. A library download
+            // can take longer and needs visible feedback.
+            guard model.phase == .loading else { showingProgress = false; return }
+            do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+            withAnimation(Motion.reduced) { showingProgress = true }
+        }
         .onChange(of: selection) { _, item in
             guard let item else { return }
             selection = nil

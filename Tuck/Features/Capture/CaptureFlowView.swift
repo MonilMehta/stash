@@ -34,6 +34,9 @@ struct CaptureFlowView: View {
             header
         }
         .tint(Theme.cobalt)
+        .onChange(of: model.savedID) { _, id in
+            if let id { prepareLanding(id) }
+        }
         .interactiveDismissDisabled()
         .accessibilityAction(.escape, close)
         .confirmationDialog("Discard this photo?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
@@ -78,6 +81,7 @@ struct CaptureFlowView: View {
             HStack {
                 Button(action: close) {
                     Image(systemName: "xmark").font(.headline)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .frame(width: 46, height: 46).contentShape(.circle)
                 }
                 .accessibilityLabel("Close")
@@ -106,14 +110,14 @@ struct CaptureFlowView: View {
         .padding(.horizontal, Theme.Space.m).padding(.top, Theme.Space.s)
         .opacity(model.saving ? 0 : 1)
         .animation(Motion.reduced, value: model.saving)
-        .disabled(model.saving)
+        .disabled(model.saving || model.isWriting)
     }
 
     private func review(_ photo: CGImage) -> some View {
         GeometryReader { proxy in
             let insets = proxy.safeAreaInsets
             let screen = CGSize(width: proxy.size.width, height: proxy.size.height + insets.top + insets.bottom)
-            let top = insets.top + 28
+            let top = insets.top + 54
             let pocket = insets.bottom + 92
             let stage = max(156, min(screen.width * 0.66, screen.height * 0.31))
             ZStack(alignment: .bottom) {
@@ -126,32 +130,38 @@ struct CaptureFlowView: View {
                                 .frame(height: stage)
                             CaptureEditor(model: model, focus: $focus)
                         }
-                        .padding(.top, top)
+                        .padding(.top, Theme.Space.s)
                     }
+                    .padding(.top, top - Theme.Space.s)
                     .scrollPosition($position)
                     .scrollDismissesKeyboard(.interactively)
                     .scrollBounceBehavior(.always)
                     .scrollClipDisabled(model.phase == .frozen || model.phase == .printing || model.saving)
                     .modifier(CaptureScrollDismiss(close: close))
-                    .onChange(of: model.saving) { _, saving in
-                        if saving {
+                    .onChange(of: model.isWriting) { _, writing in
+                        if writing {
                             withAnimation(reduceMotion ? nil : Motion.press) { position.scrollTo(edge: .top) }
                         }
                     }
 
-                    Button("Tuck it away", action: save)
-                        .buttonStyle(PrimaryButtonStyle())
-                        .padding(.horizontal, Theme.Space.l)
-                        .padding(.top, Theme.Space.s)
-                        .padding(.bottom, insets.bottom + Theme.Space.s)
-                        .opacity(model.saving ? 0 : 1)
-                        .animation(Motion.reduced, value: model.saving)
+                    Button(action: save) {
+                        Text("Tuck it away")
+                            .opacity(model.isWriting ? 0 : 1)
+                            .overlay { if model.isWriting { ProgressView().tint(Theme.white) } }
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(!model.canSave)
+                    .padding(.horizontal, Theme.Space.l)
+                    .padding(.top, Theme.Space.s)
+                    .padding(.bottom, insets.bottom + Theme.Space.s)
+                    .opacity(model.phase == .editing ? 1 : 0)
+                    .animation(Motion.reduced, value: model.phase)
                 }
                 CapturePocket(phase: model.phase, front: true).frame(height: pocket)
             }
             .frame(width: screen.width, height: screen.height)
             .offset(y: -insets.top)
-            .allowsHitTesting(!model.saving)
+            .allowsHitTesting(!model.saving && !model.isWriting)
         }
     }
 
@@ -182,16 +192,16 @@ struct CaptureFlowView: View {
     private func save() {
         focus = nil
         Task {
-            guard !model.saving else { return }
-            await model.save(to: store)
+            guard model.canSave else { return }
+            await model.save(to: store, reduceMotion: reduceMotion)
             guard model.saving, model.errorMessage == nil else { return }
-            try? await Task.sleep(for: .milliseconds(115))
+            if !reduceMotion { try? await Task.sleep(for: .milliseconds(80)) }
             dismiss()
         }
     }
 
     private func close() {
-        guard !model.saving else { return }
+        guard !model.saving, !model.isWriting else { return }
         if model.photo != nil || model.phase == .loading {
             focus = nil
             confirmingDiscard = true
@@ -200,9 +210,15 @@ struct CaptureFlowView: View {
         }
     }
 
+    private func prepareLanding(_ id: UUID) {
+        router.justAdded = id
+        router.isSearching = false
+        router.path.removeAll()
+    }
+
     private func dismiss() {
         model.cancel()
-        if let id = model.savedID { router.justAdded = id }
+        if let id = model.savedID { prepareLanding(id) }
         router.isCapturing = false
     }
 }
