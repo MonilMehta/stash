@@ -25,5 +25,6 @@ struct RootView: View {
         .fullScreenCover(isPresented: $router.isCapturing) {
             CaptureFlowView().navigationTransition(.zoom(sourceID: "capture", in: zoom))
         }
+        .handlesTuckLinks()
     }
 }

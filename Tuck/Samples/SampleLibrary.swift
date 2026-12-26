@@ -7,7 +7,7 @@ import SwiftData
 /// Demo content for the simulator, which has no camera. Launch with `-seed` to fill an empty library.
 /// Images are plain bundle resources named `sample-<name>.jpg`; missing ones are skipped.
 enum SampleLibrary {
-    struct Sample {
+    nonisolated struct Sample {
         let file, title, details: String
         let kind: ItemKind
         let tags, aliases: [String]
@@ -15,7 +15,7 @@ enum SampleLibrary {
         var text = "", merchant: String?, amount: String?, expiresInDays: Int?
     }
 
-    static let samples: [Sample] = [
+    nonisolated static let samples: [Sample] = [
         Sample(file: "sample-keys", title: "Car keys", details: "Black key fob on a leather loop with two silver keys.",
                kind: .object, tags: ["keys", "car"], aliases: ["fob", "ignition key"], place: "Hallway", spot: "Top drawer"),
         Sample(file: "sample-passport", title: "Passport", details: "Navy passport.", kind: .document,
@@ -32,8 +32,17 @@ enum SampleLibrary {
                tags: ["tools"], aliases: ["screwdriver", "power tool"], place: "Garage", spot: "Red toolbox"),
     ]
 
-    static func image(_ file: String) -> CGImage? {
-        guard let url = Bundle.main.url(forResource: file, withExtension: "jpg"),
+    nonisolated static func image(_ file: String) -> CGImage? {
+        load(file, "jpg")
+    }
+
+    /// Cutouts made ahead of time on a Mac: the simulator cannot run subject lifting.
+    nonisolated static func sticker(_ file: String) -> CGImage? {
+        load("\(file)-sticker", "png")
+    }
+
+    private nonisolated static func load(_ file: String, _ ext: String) -> CGImage? {
+        guard let url = Bundle.main.url(forResource: file, withExtension: ext),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }
@@ -43,14 +52,7 @@ enum SampleLibrary {
               (try? services.container.mainContext.fetchCount(FetchDescriptor<Item>())) == 0 else { return }
         for sample in samples.reversed() {
             guard let photo = image(sample.file) else { continue }
-            var sticker: CGImage?
-            if !sample.kind.isPaper, let events = Optional(services.analyzer.analyze(photo, knownPlaces: [])) {
-                do {
-                    for try await event in events {
-                        if case .sticker(let cutout, _) = event { sticker = cutout; break }
-                    }
-                } catch {}
-            }
+            let sticker = sample.kind.isPaper ? nil : sticker(sample.file)
             let expiry = sample.expiresInDays.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: .now) }
             let analysis = CaptureAnalysis(title: sample.title, details: sample.details, kind: sample.kind, tags: sample.tags,
                                            aliases: sample.aliases, recognizedText: sample.text, suggestedPlace: nil, suggestedSpot: nil,
@@ -59,4 +61,51 @@ enum SampleLibrary {
         }
     }
 }
+
+#if targetEnvironment(simulator)
+/// Runs the real analyzer, adding the prepared cutout when the photo is one of the samples.
+nonisolated struct SimulatorAnalyzer: PhotoAnalyzing {
+    private static let frames: [String: CGRect] = [
+        "sample-keys": CGRect(x: 0.0983, y: 0.1906, width: 0.8325, height: 0.6437),
+        "sample-headphones": CGRect(x: 0.0458, y: 0.13, width: 0.9, height: 0.7619),
+        "sample-charger": CGRect(x: 0, y: 0.0463, width: 0.9183, height: 0.9138),
+        "sample-drill": CGRect(x: 0.12, y: 0.2275, width: 0.725, height: 0.6506),
+    ]
+
+    func analyze(_ image: CGImage, knownPlaces: [String]) -> AsyncThrowingStream<AnalysisEvent, any Error> {
+        AsyncThrowingStream { output in
+            let worker = Task.detached {
+                do {
+                    let match = Self.frames.first { Self.isSame(SampleLibrary.image($0.key), image) }
+                    var lifted = false
+                    for try await event in OnDeviceAnalyzer().analyze(image, knownPlaces: knownPlaces) {
+                        if case .sticker = event { lifted = true }
+                        output.yield(event)
+                        if case .textRegions = event, !lifted, let match, let sticker = SampleLibrary.sticker(match.key) {
+                            try await Task.sleep(for: .milliseconds(700))
+                            output.yield(.sticker(sticker, frame: match.value))
+                            lifted = true
+                        }
+                    }
+                    output.finish()
+                } catch { output.finish(throwing: error) }
+            }
+            output.onTermination = { _ in worker.cancel() }
+        }
+    }
+
+    private static func isSame(_ a: CGImage?, _ b: CGImage) -> Bool {
+        guard let a, let x = grid(a), let y = grid(b) else { return false }
+        return zip(x, y).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) } < x.count * 6
+    }
+
+    private static func grid(_ image: CGImage) -> [UInt8]? {
+        guard let context = CGContext(data: nil, width: 12, height: 16, bitsPerComponent: 8, bytesPerRow: 12,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: 0) else { return nil }
+        context.interpolationQuality = .medium
+        context.draw(image, in: CGRect(x: 0, y: 0, width: 12, height: 16))
+        return context.data.map { Array(UnsafeRawBufferPointer(start: $0, count: 192)) }
+    }
+}
+#endif
 #endif
