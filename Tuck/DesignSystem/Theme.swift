@@ -42,7 +42,13 @@ enum Motion {
 
 extension Color {
     init(light: UInt32, dark: UInt32) {
-        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) })
+        // UIKit also resolves dynamic colors on SwiftUI's async rendering thread.
+        // A provider inheriting MainActor isolation traps during zoom transitions.
+        let day = UIColor(hex: light)
+        let night = UIColor(hex: dark)
+        self.init(uiColor: UIColor { @Sendable traits in
+            traits.userInterfaceStyle == .dark ? night : day
+        })
     }
 }
 
