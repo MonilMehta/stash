@@ -90,25 +90,26 @@ struct PrimaryButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         let pressed = isEnabled && configuration.isPressed
+        let foreground = isEnabled ? Theme.onCobaltFill : Theme.inkSoft
         configuration.label
             .font(.headline)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .foregroundStyle(Theme.white)
+            .foregroundStyle(foreground)
+            .tint(foreground)
             .padding(.horizontal, Theme.Space.l)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background {
                 RoundedRectangle(cornerRadius: 28)
-                    .fill(Theme.cobaltFill)
+                    .fill(isEnabled ? Theme.cobaltFill : Theme.sunken)
                     .overlay {
                         RoundedRectangle(cornerRadius: 28)
                             .fill(Theme.shadow.opacity(pressed ? 0.16 : 0))
                     }
-                    .shadow(color: Theme.cobaltFill.opacity(pressed ? 0 : 0.18), radius: 5, y: 3)
+                    .shadow(color: Theme.cobaltFill.opacity(isEnabled && !pressed ? 0.18 : 0), radius: 5, y: 3)
             }
             .contentShape(.rect(cornerRadius: 28))
-            .opacity(isEnabled ? 1 : 0.45)
             .scaleEffect(pressed && !reduceMotion ? 0.975 : 1)
             .animation(reduceMotion ? Motion.reduced : (pressed ? Motion.press : Motion.snappy), value: pressed)
     }

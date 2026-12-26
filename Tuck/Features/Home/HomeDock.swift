@@ -32,7 +32,7 @@ struct HomeDock: View {
                 Image(systemName: "camera.fill")
                     .font(.title2)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .foregroundStyle(Theme.white)
+                    .foregroundStyle(Theme.onCobaltFill)
                     .frame(width: compact ? 48 : 58, height: compact ? 48 : 58)
                     .contentShape(.circle)
                     .glassEffect(.regular.tint(Theme.cobaltFill).interactive(), in: .circle)

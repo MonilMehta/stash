@@ -75,7 +75,7 @@ struct DetailLocation: View {
                 } label: {
                     Text("Move it")
                         .font(.headline)
-                        .foregroundStyle(Theme.white)
+                        .foregroundStyle(Theme.onCobaltFill)
                         .padding(.horizontal, Theme.Space.m)
                         .frame(minHeight: 44)
                 }

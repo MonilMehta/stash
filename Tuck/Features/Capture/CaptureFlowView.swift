@@ -147,7 +147,7 @@ struct CaptureFlowView: View {
                     Button(action: save) {
                         Text("Tuck it away")
                             .opacity(model.isWriting ? 0 : 1)
-                            .overlay { if model.isWriting { ProgressView().tint(Theme.white) } }
+                            .overlay { if model.isWriting { ProgressView() } }
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!model.canSave)

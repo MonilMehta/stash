@@ -3,8 +3,9 @@ import SwiftUI
 /// Cobalt ink on cool mist, with butter-yellow luggage tags that always and only mean "where it is".
 enum Theme {
     static let cobalt = Color(light: 0x2438E0, dark: 0x7C8CFF)
-    /// Filled cobalt surfaces that carry white text.
+    /// Pair filled controls with a fixed foreground in both appearances.
     static let cobaltFill = Color(light: 0x2438E0, dark: 0x3A4DF0)
+    static let onCobaltFill = white
     static let butter = Color(light: 0xFFD84D, dark: 0xFFD84D)
     /// Text and icons on butter, in both appearances.
     static let onButter = Color(light: 0x1B1A05, dark: 0x1B1A05)
@@ -18,6 +19,13 @@ enum Theme {
     static let paper = Color(light: 0xFFFFFF, dark: 0xF0F3FF)
     static let paperEdge = Color(light: 0xCCD3E3, dark: 0xA8B2CE)
     static let shadow = Color(light: 0x0E1230, dark: 0x020411)
+
+    /// The compact picker uses one tint for both the focused field and today's selection.
+    static func datePickerTint(for selection: Date, in calendar: Calendar) -> Color {
+        guard calendar.isDateInToday(selection) else { return cobalt }
+        // Keep the field legible while retaining contrast with the white day number.
+        return cobaltFill.mix(with: cobalt, by: 0.35)
+    }
 
     enum Space { static let xs = 4.0, s = 8.0, m = 16.0, l = 24.0, xl = 40.0 }
     enum Radius { static let s = 12.0, m = 20.0, l = 32.0 }

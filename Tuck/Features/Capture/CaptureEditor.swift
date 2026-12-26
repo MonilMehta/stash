@@ -221,6 +221,7 @@ private nonisolated struct CaptureTagShape: Shape {
 private struct CapturePaperFields: View {
     @Bindable var model: CaptureModel
     @FocusState.Binding var focus: CaptureField?
+    @Environment(\.calendar) private var calendar
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -246,6 +247,7 @@ private struct CapturePaperFields: View {
                         DatePicker("Expiry", selection: Binding(get: { expiry }, set: { model.expiry = $0 }),
                                    displayedComponents: .date)
                             .labelsHidden()
+                            .tint(Theme.datePickerTint(for: expiry, in: calendar))
                         Button { model.expiry = nil } label: {
                             Image(systemName: "xmark.circle")
                                 .frame(width: 44, height: 44).contentShape(.rect)
@@ -269,6 +271,7 @@ private struct CapturePaperFields: View {
                         Text(reminder.date, format: .dateTime.month().day().hour().minute())
                             .font(.footnote).foregroundStyle(Theme.inkSoft)
                     }
+                    .tint(Theme.cobaltFill)
                     .frame(minHeight: 52)
                 } else {
                     Text("Choose a later expiry to get a reminder.")

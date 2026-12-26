@@ -348,6 +348,7 @@ private struct AddReminderSheet: View {
                     let picker = DatePicker("Remind me on", selection: $day,
                                             in: calendar.startOfDay(for: Self.firstMorning(in: calendar))...,
                                             displayedComponents: .date)
+                        .tint(Theme.datePickerTint(for: day, in: calendar))
                     if typeSize.isAccessibilitySize {
                         Text("Remind me on").accessibilityHidden(true)
                         picker.labelsHidden()
