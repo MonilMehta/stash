@@ -5,7 +5,7 @@ import ImageIO
 import SwiftData
 
 /// Demo content for the simulator, which has no camera. Launch with `-seed` to fill an empty library.
-/// Images are plain bundle resources named `sample-<name>.jpg`; missing ones are skipped.
+/// The welcome shares a few images with the demo library, even in Release.
 enum SampleLibrary {
     nonisolated struct Sample {
         let file, title, details: String
@@ -49,7 +49,10 @@ enum SampleLibrary {
     }
 
     private nonisolated static func load(_ file: String, _ ext: String) -> CGImage? {
-        guard let url = Bundle.main.url(forResource: file, withExtension: ext),
+        // Release excludes sample-* resources. Shared artwork uses the bare name.
+        let name = file.trimmingPrefix("sample-")
+        guard let url = Bundle.main.url(forResource: String(name), withExtension: ext)
+                ?? Bundle.main.url(forResource: file, withExtension: ext),
               let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return CGImageSourceCreateImageAtIndex(source, 0, nil)
     }

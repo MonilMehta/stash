@@ -59,7 +59,7 @@ struct PlaceTag: View {
     }
 }
 
-private nonisolated struct PlaceTagShape: Shape {
+nonisolated struct PlaceTagShape: Shape {
     static let holeX: CGFloat = 11
     var layoutDirectionBehavior: LayoutDirectionBehavior { .mirrors }
 

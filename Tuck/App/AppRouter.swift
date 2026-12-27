@@ -9,9 +9,35 @@ nonisolated enum Route: Hashable {
 
 @Observable
 final class AppRouter {
-    var path: [Route] = []
-    var isCapturing = false
-    var isSearching = false
+    private let defaults: UserDefaults
+    private static let welcomeKey = "didFinishWelcome"
+    var isWelcoming: Bool
+
+    init(defaults: UserDefaults = .standard, arguments: [String] = ProcessInfo.processInfo.arguments) {
+        self.defaults = defaults
+        isWelcoming = !defaults.bool(forKey: Self.welcomeKey)
+        #if DEBUG
+        if arguments.contains("-seed") { isWelcoming = false }
+        if arguments.contains("-welcome") { isWelcoming = true }
+        #endif
+    }
+
+    func finishWelcome() {
+        defaults.set(true, forKey: Self.welcomeKey)
+        isWelcoming = false
+    }
+
+    // External navigation wins, including a cold launch from Spotlight or a
+    // shortcut. Only an explicit Skip or Finish completes the tour for good.
+    var path: [Route] = [] {
+        didSet { if !path.isEmpty { isWelcoming = false } }
+    }
+    var isCapturing = false {
+        didSet { if isCapturing { isWelcoming = false } }
+    }
+    var isSearching = false {
+        didSet { if isSearching { isWelcoming = false } }
+    }
     /// Prefills search, e.g. from Siri or a suggestion chip.
     var pendingQuery: String?
     /// Set right after saving so Home can play the "tucked in" arrival, then clears it.

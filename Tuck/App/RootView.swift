@@ -7,8 +7,31 @@ struct RootView: View {
     @Namespace private var zoom
 
     var body: some View {
+        ZStack {
+            Theme.canvas.ignoresSafeArea()
+            if router.isWelcoming {
+                WelcomeView {
+                    withAnimation(reduceMotion ? Motion.reduced : Motion.snappy) {
+                        router.finishWelcome()
+                    }
+                }
+                .transition(.opacity)
+            } else {
+                library.transition(.opacity)
+            }
+        }
+        .sensoryFeedback(.success, trigger: router.isWelcoming) { _, showing in
+            !showing && !router.isCapturing && router.path.isEmpty
+        }
+        .onChange(of: router.isCapturing) { _, presented in
+            if presented { router.captureDismissed = false }
+        }
+        .handlesTuckLinks()
+    }
+
+    private var library: some View {
         @Bindable var router = router
-        NavigationStack(path: $router.path) {
+        return NavigationStack(path: $router.path) {
             HomeView(zoom: zoom)
                 // Present from the same hosting controller as the camera button.
                 .fullScreenCover(isPresented: $router.isCapturing, onDismiss: {
@@ -37,10 +60,6 @@ struct RootView: View {
                     }
                 }
         }
-        .onChange(of: router.isCapturing) { _, presented in
-            if presented { router.captureDismissed = false }
-        }
-        .handlesTuckLinks()
     }
 }
 

@@ -116,18 +116,32 @@ private struct HomeHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
-            Text("Tuck")
-                .font(.display())
-                .foregroundStyle(Theme.cobalt)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.vertical, Theme.Space.s)
-                .visualEffect { [reduceMotion] view, proxy in
-                    let y = proxy.frame(in: .scrollView(axis: .vertical)).minY
-                    let collapse = min(1, max(0, -y / max(1, proxy.size.height)))
-                    return view
-                        .scaleEffect(reduceMotion ? 1 : 1 - collapse * 0.28, anchor: .bottomLeading)
-                        .opacity(1 - collapse)
+            HStack {
+                Text("Tuck")
+                    .font(.display())
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button {
+                    withAnimation(reduceMotion ? Motion.reduced : Motion.snappy) {
+                        router.isWelcoming = true
+                    }
+                } label: {
+                    Image(systemName: "questionmark.circle")
+                        .font(.title3)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Replay welcome")
+            }
+            .foregroundStyle(Theme.cobalt)
+            .padding(.vertical, Theme.Space.s)
+            .visualEffect { [reduceMotion] view, proxy in
+                let y = proxy.frame(in: .scrollView(axis: .vertical)).minY
+                let collapse = min(1, max(0, -y / max(1, proxy.size.height)))
+                return view
+                    .scaleEffect(reduceMotion ? 1 : 1 - collapse * 0.28, anchor: .bottomLeading)
+                    .opacity(1 - collapse)
+            }
             if !empty || !places.isEmpty {
                 HStack(spacing: Theme.Space.s) {
                     ScrollView(.horizontal) {
