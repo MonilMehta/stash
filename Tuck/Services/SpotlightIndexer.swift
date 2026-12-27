@@ -12,7 +12,7 @@ nonisolated struct SpotlightIndexer: ItemIndexing {
         do {
             try await CSSearchableIndex.default().indexSearchableItems(items.map(Self.searchableItem))
         } catch {
-            Logger().error("Could not index Tuck items: \(error.localizedDescription, privacy: .private)")
+            Logger().error("Could not index Stash items: \(error.localizedDescription, privacy: .private)")
         }
     }
 
@@ -23,7 +23,7 @@ nonisolated struct SpotlightIndexer: ItemIndexing {
         do {
             try await CSSearchableIndex.default().deleteSearchableItems(withIdentifiers: ids.map(\.uuidString))
         } catch {
-            Logger().error("Could not remove Tuck items from Spotlight: \(error.localizedDescription, privacy: .private)")
+            Logger().error("Could not remove Stash items from Spotlight: \(error.localizedDescription, privacy: .private)")
         }
     }
 

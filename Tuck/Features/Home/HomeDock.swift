@@ -38,7 +38,7 @@ struct HomeDock: View {
                     .glassEffect(.regular.tint(Theme.cobaltFill).interactive(), in: .circle)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Tuck something away")
+            .accessibilityLabel("Stash an item")
             .matchedTransitionSource(id: "capture", in: zoom)
             .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
         }

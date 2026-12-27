@@ -14,8 +14,8 @@ struct WelcomeView: View {
     @GestureState private var dragging = false
 
     private static let steps = [
-        ("Welcome to Tuck", "Remember where you put things, from your car keys to your passport."),
-        ("Snap a photo", "Take a picture of your keys. Tuck turns them into a sticker you’ll recognize."),
+        ("Welcome to Stash", "Remember where you put things, from your car keys to your passport."),
+        ("Snap a photo", "Take a picture of your keys. Stash turns them into a sticker you’ll recognize."),
         ("Save the spot", "Pick a place, then add a detail. Try “Hallway” and “Top drawer.”"),
         ("Find it later", "Ask where your keys are, or set a reminder before a warranty expires.")
     ]
@@ -23,7 +23,7 @@ struct WelcomeView: View {
     private var last: Int { Self.steps.count - 1 }
     private var large: Bool { typeSize.isAccessibilitySize }
     private var actionTitle: String {
-        if page == last { return large ? "Open Tuck" : "Start using Tuck" }
+        if page == last { return large ? "Open Stash" : "Start using Stash" }
         return page == 0 && !large ? "Show me how" : "Next"
     }
 

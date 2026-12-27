@@ -213,7 +213,7 @@ private struct SearchScreen: View {
                 focused = false
                 router.isCapturing = true
             } label: {
-                Text("Tuck it away").padding(Theme.Space.s)
+                Text("Stash it").padding(Theme.Space.s)
             }
             .buttonStyle(PrimaryButtonStyle())
             .matchedTransitionSource(id: "capture", in: zoom)

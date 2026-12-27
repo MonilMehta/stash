@@ -151,9 +151,9 @@ struct PressableStyle: ButtonStyle {
 
 #Preview("Primary button") {
     VStack {
-        Button("Tuck it away") {}
+        Button("Stash it") {}
         Button("Move it") {}.disabled(true)
-        Button("Tuck it away") {}.dynamicTypeSize(.accessibility5)
+        Button("Stash it") {}.dynamicTypeSize(.accessibility5)
     }
     .buttonStyle(PrimaryButtonStyle())
     .padding()

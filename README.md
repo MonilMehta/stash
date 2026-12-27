@@ -1,8 +1,8 @@
-# Tuck
+# Stash
 
-Photograph something, check its name, then save a place and a more precise spot. Ask “where are my car keys?” or browse a place to find it again. Tuck keeps move history, reads text and dates from documents, and can remind you before something expires.
+Photograph something, check its name, then save a place and a more precise spot. Ask “where are my car keys?” or browse a place to find it again. Stash keeps move history, reads text and dates from documents, and can remind you before something expires.
 
-Photos, stickers and the SwiftData library stay on the iPhone. Search runs locally. Tuck also shares item names, locations and search terms with Spotlight.
+Photos, stickers and the SwiftData library stay on the iPhone. Search runs locally. Stash also shares item names, locations and search terms with Spotlight.
 
 On first launch, swipe through the welcome or tap Skip. Tap the question mark on Home to replay it. Opening an item from Spotlight or a reminder, or starting the camera from Shortcuts, goes straight to the requested screen.
 
@@ -14,14 +14,7 @@ In Debug, add `-welcome` under Run → Arguments to force the welcome. Use `-see
 
 Sample expiry dates are relative to launch so you can try “expiring soon”. On the simulator, tap the camera to try a sample or choose a photo. The bundled samples have prepared names and cutouts. Capturing the sample receipt uses the dates printed on it.
 
-Run `swift scripts/GenerateAppIcon.swift` from the project root on macOS to regenerate the default, dark and tinted icons and the matching welcome tag.
-
-This workspace also has a local build helper for the mounted Metal toolchain and iPhone 18 Pro simulator. It lives outside version control.
-
-```sh
-./.agents/build.sh build -quiet
-./.agents/build.sh test -quiet
-```
+The app uses `Tuck/Assets.xcassets/AppIcon.appiconset/Stash-Sticker.png` as its only app icon. Replace this 1024 × 1024 PNG to update it.
 
 ## Check on an iPhone
 

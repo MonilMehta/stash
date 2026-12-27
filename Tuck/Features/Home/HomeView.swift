@@ -117,7 +117,7 @@ private struct HomeHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
             HStack {
-                Text("Tuck")
+                Text("Stash")
                     .font(.display())
                     .accessibilityAddTraits(.isHeader)
                 Spacer()

@@ -42,7 +42,7 @@ private struct TuckAwayEffect: ViewModifier, Animatable {
     }
 }
 
-#Preview("Tuck away") {
+#Preview("Stash animation") {
     @Previewable @State var progress: CGFloat = 0
     @Previewable @State var anchor = UnitPoint.bottom
     @Previewable @Environment(\.accessibilityReduceMotion) var reduceMotion
@@ -59,14 +59,14 @@ private struct TuckAwayEffect: ViewModifier, Animatable {
         .tuckAway(progress: progress, to: anchor)
         .frame(maxHeight: .infinity)
 
-        Picker("Tuck toward", selection: $anchor) {
+        Picker("Move toward", selection: $anchor) {
             Text("Bottom").tag(UnitPoint.bottom)
             Text("Corner").tag(UnitPoint.bottomTrailing)
             Text("Left").tag(UnitPoint.leading)
             Text("Center").tag(UnitPoint.center)
         }
         Slider(value: $progress, in: 0...1) { Text("Progress") }
-        Button(progress == 1 ? "Bring it back" : "Tuck it away") {
+        Button(progress == 1 ? "Bring it back" : "Stash it") {
             withAnimation(reduceMotion ? Motion.reduced : Motion.settle) {
                 progress = progress == 1 ? 0 : 1
             }

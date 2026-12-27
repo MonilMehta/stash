@@ -26,7 +26,6 @@ struct WelcomeScene: View {
 private struct Storyboard: View, Animatable {
     private static let headphones = UIImage(named: "headphones-sticker.png")
     private static let keys = UIImage(named: "keys-sticker.png")
-    private static let tag = UIImage(named: "SmilingTag.png")
 
     nonisolated var position: CGFloat
     nonisolated var lift: CGFloat
@@ -53,12 +52,6 @@ private struct Storyboard: View, Animatable {
         let angle = pose(16, -6, -19, 9) + arc * 10 - lift * 20
         let x = pose(215, 174, 129, 162)
         let y = pose(127, 171, 153, 176) - abs(arc) * 32 - lift * 54
-        let radians = angle * .pi / 180
-        // The split ring sits just above the centre of the cutout.
-        let ring = CGPoint(x: x - scale * (6 * cos(radians) - 17 * sin(radians)),
-                           y: y - scale * (17 * cos(radians) + 6 * sin(radians)))
-        let eye = CGPoint(x: pose(221, 284, 163, 156),
-                          y: pose(207, 345, 219, 261) - lift * 25 - arc * 26)
 
         ZStack {
             Pocket(front: false, slide: slide, lift: lift)
@@ -89,22 +82,20 @@ private struct Storyboard: View, Animatable {
             }
             Pocket(front: true, slide: slide, lift: lift)
 
-            if position < 1, let tag = Self.tag {
-                Image(uiImage: tag)
-                    .resizable().scaledToFit()
-                    .frame(width: 102, height: 128)
-                    .shadow(color: Theme.shadow.opacity(0.4), radius: 5, y: 6)
-                    .rotationEffect(.degrees(18 + slide * 58 - lift * 50), anchor: .init(x: 0.489, y: 0.20))
-                    .position(x: eye.x + 1.12, y: eye.y + 38.4)
-                    .opacity(1 - slide)
-            } else {
+            if position > 1 {
+                let radians = angle * .pi / 180
+                // The split ring sits just above the centre of the cutout.
+                let ring = CGPoint(x: x - scale * (6 * cos(radians) - 17 * sin(radians)),
+                                   y: y - scale * (17 * cos(radians) + 6 * sin(radians)))
+                let eye = CGPoint(x: pose(284, 284, 163, 156),
+                                  y: pose(345, 345, 219, 261) - lift * 25 - arc * 26)
                 LocationLabel()
                     .rotationEffect(.degrees(pose(0, 53, 13, -9) + 18 * arc), anchor: .init(x: 0.125, y: 0.5))
                     .position(x: eye.x + 63, y: eye.y)
                     .opacity(1 - photo)
+                Cord(start: ring, end: eye, bend: 24 + 32 * arc)
+                    .opacity(1 - photo)
             }
-            Cord(start: ring, end: eye, bend: 24 + 32 * arc)
-                .opacity(1 - photo)
             Query()
                 .rotationEffect(.degrees(3 + (1 - result) * 12))
                 .position(x: 170 + (1 - result) * 190, y: 54 - (1 - result) * 68)

@@ -15,14 +15,14 @@ struct EmptyCollection: View {
                     .font(.display(.title2))
                     .foregroundStyle(Theme.ink)
                     .accessibilityAddTraits(.isHeader)
-                Text("Take a photo and save the spot. Next time, just ask Tuck.")
+                Text("Take a photo and save the spot. Next time, just ask Stash.")
                     .font(.body)
                     .foregroundStyle(Theme.inkSoft)
             }
             .fixedSize(horizontal: false, vertical: true)
 
             Button(action: capture) {
-                Text("Tuck your first thing")
+                Text("Stash your first item")
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Theme.Space.l)
                     .padding(.vertical, Theme.Space.s)

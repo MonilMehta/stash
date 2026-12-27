@@ -117,7 +117,7 @@ struct CaptureViewfinder: View {
         ScrollView {
             VStack(spacing: Theme.Space.l) {
                 VStack(spacing: Theme.Space.s) {
-                    Text(camera.status == .denied ? "Camera access is off" : "What are you tucking away?")
+                    Text(camera.status == .denied ? "Camera access is off" : "What are you stashing?")
                         .font(.display(.title)).foregroundStyle(Theme.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(instruction).foregroundStyle(Theme.inkSoft)

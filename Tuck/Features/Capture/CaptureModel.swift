@@ -210,7 +210,7 @@ final class CaptureModel {
             do {
                 let enabled = try await store.addReminder(to: item, title: item.title, date: reminder.date)
                 if !enabled {
-                    errorMessage = "Your reminder is saved in Tuck. Turn on notifications in Settings to get an alert."
+                    errorMessage = "Your reminder is saved in Stash. Turn on notifications in Settings to get an alert."
                 }
             } catch {
                 errorMessage = "Your item is saved. Open it to add the reminder again."

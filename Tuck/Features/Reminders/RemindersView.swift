@@ -390,7 +390,7 @@ private struct AddReminderSheet: View {
             }
             Button("Done", role: .cancel) { dismiss() }
         } message: {
-            Text("You’ll see this reminder in Tuck. Turn on notifications in Settings for alerts on new reminders.")
+            Text("You’ll see this reminder in Stash. Turn on notifications in Settings for alerts on new reminders.")
         }
         .alert("Couldn’t save the reminder", isPresented: Binding(
             get: { errorMessage != nil },

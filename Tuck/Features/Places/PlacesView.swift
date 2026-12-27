@@ -16,7 +16,7 @@ struct PlacesView: View {
                     .accessibilityAddTraits(.isHeader)
 
                 if places.isEmpty {
-                    Text("Add a place like your desk or backpack. You can choose it when you tuck something away.")
+                    Text("Add a place like your desk or backpack. You can choose it when you stash an item.")
                         .foregroundStyle(Theme.inkSoft)
                     Button("Add a place") { adding = true }
                         .buttonStyle(PrimaryButtonStyle())
@@ -133,7 +133,7 @@ struct PlaceDetailView: View {
                             }
                         }
                     } message: {
-                        Text("Your items and their spots will stay in Tuck without a place.")
+                        Text("Your items and their spots will stay in Stash without a place.")
                     }
                     .alert("Couldn’t delete the place", isPresented: $deleteFailed) {
                         Button("OK", role: .cancel) {}

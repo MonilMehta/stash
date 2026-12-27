@@ -22,7 +22,7 @@ final class AppServices {
         do {
             container = try ModelContainer(for: Item.self, Place.self, Move.self, Reminder.self)
         } catch {
-            fatalError("Could not open the Tuck library: \(error)")
+            fatalError("Could not open the Stash library: \(error)")
         }
         store = ItemStore(context: container.mainContext, images: images, scheduler: scheduler, indexer: SpotlightIndexer())
     }

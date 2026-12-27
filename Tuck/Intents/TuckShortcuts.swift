@@ -37,7 +37,7 @@ nonisolated struct ItemEntity: AppEntity {
             return spot.isEmpty ? "Look in \(place)." : "Look in \(place), \(spot)."
         }
         if !spot.isEmpty { return "The saved spot is \(spot)." }
-        return "There’s no saved place for \(title). Open Tuck to add one."
+        return "There’s no saved place for \(title). Open Stash to add one."
     }
 }
 
@@ -139,7 +139,7 @@ private struct TuckItemSnippet: View {
 }
 
 nonisolated struct CaptureIntent: AppIntent {
-    static let title: LocalizedStringResource = "Tuck away an item"
+    static let title: LocalizedStringResource = "Stash an item"
     static let description: IntentDescription? = "Open the camera to save where you put something."
     static let supportedModes: IntentModes = .foreground(.immediate)
 
@@ -172,7 +172,7 @@ nonisolated struct TuckShortcuts: AppShortcutsProvider {
                 "Take a photo with \(.applicationName)",
                 "Open the camera in \(.applicationName)"
             ],
-            shortTitle: "Tuck away an item",
+            shortTitle: "Stash an item",
             systemImageName: "camera"
         )
     }

@@ -145,7 +145,7 @@ struct CaptureFlowView: View {
                     }
 
                     Button(action: save) {
-                        Text("Tuck it away")
+                        Text("Stash it")
                             .opacity(model.isWriting ? 0 : 1)
                             .overlay { if model.isWriting { ProgressView() } }
                     }
