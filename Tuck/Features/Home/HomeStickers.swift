@@ -12,6 +12,8 @@ struct HomeStickers: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var deletion: Item?
+    /// Peels off the page first. Only then is the model deleted and the gap closed.
+    @State private var peeling: UUID?
     @State private var failure: String?
     @State private var changedFavorite = false
     @State private var deleted = false
@@ -25,14 +27,16 @@ struct HomeStickers: View {
                 let start = page * batch
                 let group = items[start..<min(items.count, start + batch)]
                 StickerLayout(page: page, typeSize: typeSize, gap: Theme.Space.m, rowGap: Theme.Space.l) {
-                    ForEach(group, id: \.id) { item in
+                    ForEach(Array(group.enumerated()), id: \.element.id) { index, item in
                         let waiting = item.id == incoming && item.id != landing
                         // Reserve the landing spot during cover dismissal. Removing this
                         // child would re-pack every column twice and unload its artwork.
                         tile(item, waiting: waiting)
                             .opacity(waiting ? 0 : 1)
-                            .allowsHitTesting(!waiting)
-                            .accessibilityHidden(waiting)
+                            .modifier(PeelOff(peeled: item.id == peeling))
+                            .emerge(index: start + index + 1)
+                            .allowsHitTesting(!waiting && item.id != peeling)
+                            .accessibilityHidden(waiting || item.id == peeling)
                     }
                 }
             }
@@ -78,9 +82,11 @@ struct HomeStickers: View {
     }
 
     private func toggleFavorite(_ item: Item) {
-        item.isFavorite.toggle()
         do {
-            try store.commit(item)
+            try withAnimation(reduceMotion ? Motion.reduced : Motion.snappy) {
+                item.isFavorite.toggle()
+                try store.commit(item)
+            }
             changedFavorite.toggle()
         } catch {
             failure = "Your favourites are unchanged. Check your iPhone storage and try again."
@@ -88,12 +94,35 @@ struct HomeStickers: View {
     }
 
     private func delete(_ item: Item) {
-        do {
-            try store.delete(item)
-            deleted.toggle()
-        } catch {
-            failure = "The item couldn’t be deleted. Check your iPhone storage and try again."
+        deleted.toggle()
+        withAnimation(reduceMotion ? Motion.reduced : Motion.peel, completionCriteria: .logicallyComplete) {
+            peeling = item.id
+        } completion: {
+            withAnimation(reduceMotion ? Motion.reduced : Motion.snappy) {
+                do {
+                    try store.delete(item)
+                } catch {
+                    failure = "The item couldn’t be deleted. Check your iPhone storage and try again."
+                }
+                peeling = nil
+            }
         }
+    }
+}
+
+/// Lifts by one corner, then comes away.
+private struct PeelOff: ViewModifier {
+    let peeled: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let away = peeled && !reduceMotion
+        content
+            .rotation3DEffect(.degrees(away ? 38 : 0), axis: (1, -0.6, 0), anchor: .topLeading, perspective: 0.5)
+            .rotationEffect(.degrees(away ? 14 : 0), anchor: .topLeading)
+            .scaleEffect(away ? 0.86 : 1)
+            .offset(x: away ? 14 : 0, y: away ? -30 : 0)
+            .opacity(peeled ? 0 : 1)
     }
 }
 
@@ -120,6 +149,7 @@ private struct HomeStickerLabel: View {
                     Image(systemName: "heart.fill")
                         .font(.caption)
                         .foregroundStyle(Theme.accent)
+                        .transition(reduceMotion ? .opacity : .scale(scale: 0.1).combined(with: .opacity))
                 }
                 Text(item.title)
                     .font(.headline)

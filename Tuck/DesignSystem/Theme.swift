@@ -21,6 +21,7 @@ enum Theme {
     static let inkSoft = Color(light: 0x535A7A, dark: 0xA3AAC9)
     static let white = Color.white
     /// The icon's own sky, the same in both appearances.
+    /// LaunchSky in the asset catalog is the same color, for the launch screen.
     static let sky = Color(light: 0x83C8EE, dark: 0x83C8EE)
     static let paper = Color(light: 0xFFFFFF, dark: 0xF0F3FF)
     static let paperEdge = Color(light: 0xCCD3E3, dark: 0xA8B2CE)
@@ -52,6 +53,12 @@ enum Motion {
     // The pocket catches the sticker. A spring would overshoot its opening.
     static let tuck = Animation.timingCurve(0.32, 0.08, 0.44, 1, duration: 0.36)
     static let drift = Animation.spring(duration: 0.9, bounce: 0.12)
+    /// For the icon's things, which are cut off at the edge. Any overshoot would show the cut.
+    static let slide = Animation.spring(duration: 0.5, bounce: 0)
+    /// A sticker coming off the page. It leaves, so it gathers speed instead of settling.
+    static let peel = Animation.timingCurve(0.5, 0, 0.8, 0.5, duration: 0.24)
+    /// The launch sky opening onto the app.
+    static let open = Animation.spring(duration: 0.5, bounce: 0.14)
     /// Use in place of any spring when Reduce Motion is on.
     static let reduced = Animation.easeOut(duration: 0.2)
 }

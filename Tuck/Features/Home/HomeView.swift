@@ -18,6 +18,7 @@ struct HomeView: View {
                 .safeAreaInset(edge: .bottom, spacing: Theme.Space.m) {
                     if !searching && !items.isEmpty {
                         HomeDock(zoom: zoom, compact: compactDock)
+                            .emerge(index: 4, from: 90)
                     }
                 }
                 .ignoresSafeArea(.keyboard)
@@ -48,16 +49,17 @@ private struct HomeCollection: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var position = ScrollPosition()
     @State private var landing: UUID?
-    @State private var landed = false
+    @State private var landings = 0
 
     var body: some View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(spacing: Theme.Space.m) {
-                    HomeHeader(zoom: zoom, empty: items.isEmpty)
+                    HomeHeader(zoom: zoom, empty: items.isEmpty, landings: landings)
                     if items.isEmpty {
                         EmptyCollection(zoom: zoom) { router.isCapturing = true }
                             .frame(minHeight: max(0, geometry.size.height - 112))
+                            .emerge(index: 0)
                     } else {
                         HomeStickers(items: items, zoom: zoom, incoming: router.justAdded, landing: landing)
                             .padding(.bottom, Theme.Space.l)
@@ -94,9 +96,9 @@ private struct HomeCollection: View {
                 if landing == arrival { landing = nil }
             }
             try? await Task.sleep(for: .milliseconds(170))
-            if !Task.isCancelled { landed.toggle() }
+            if !Task.isCancelled { landings += 1 }
         }
-        .sensoryFeedback(.impact(weight: .medium), trigger: landed)
+        .sensoryFeedback(.impact(weight: .medium), trigger: landings)
     }
 
     private var arrival: UUID? {
@@ -109,8 +111,10 @@ private struct HomeCollection: View {
 private struct HomeHeader: View {
     let zoom: Namespace.ID
     let empty: Bool
+    let landings: Int
 
     @Environment(AppRouter.self) private var router
+    @Environment(Splash.self) private var splash: Splash?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Place.createdAt, order: .reverse) private var places: [Place]
     @ScaledMetric(relativeTo: .largeTitle) private var wordmarkHeight = 56.0
@@ -118,8 +122,14 @@ private struct HomeHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
             HStack {
-                Wordmark()
+                // The dot hops as something new lands below it.
+                Wordmark(hop: landings)
                     .frame(height: min(wordmarkHeight, 84))
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                        if splash?.phase == .gathering { splash?.headerMark = frame }
+                    }
+                    // The splash hands its own wordmark over right here.
+                    .opacity(splash?.isShowing == true && !reduceMotion ? 0 : 1)
                     .accessibilityElement()
                     .accessibilityLabel("Stash")
                     .accessibilityAddTraits(.isHeader)
@@ -135,6 +145,7 @@ private struct HomeHeader: View {
                 }
                 .buttonStyle(PressableStyle())
                 .accessibilityLabel("Replay welcome")
+                .emerge(index: 1, from: -12)
             }
             .foregroundStyle(Theme.accent)
             .padding(.vertical, Theme.Space.s)
@@ -181,7 +192,10 @@ private struct HomeHeader: View {
                     .buttonStyle(PressableStyle())
                     .accessibilityLabel("All places")
                 }
+                // Wait for the wordmark to pass over on its way up.
+                .emerge(index: 5, from: 12)
                 HomeReminderLink()
+                    .emerge(index: 6, from: 12)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

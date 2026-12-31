@@ -16,6 +16,8 @@ Sample expiry dates are relative to launch so you can try “expiring soon”. O
 
 The app uses `Tuck/Assets.xcassets/AppIcon.appiconset/Stash-Sticker.png` as its only app icon. Replace this 1024 × 1024 PNG to update it.
 
+The launch screen is set in `Config/Info.plist`: the `LaunchSky` color with `LaunchMark`, the wordmark without its dot, in the middle. `Tuck/App/SplashView.swift` picks up from that exact frame, so keep the two in step. If the wordmark changes, update `LaunchMark`, `Sticker/lettering` and `Sticker/dot` together. iOS caches launch screens, so delete the app to see a change. Tap to skip the splash; shortcuts, Spotlight and reminders skip it themselves. Finishing the welcome reuses its last move: the wordmark flies into Home’s header.
+
 ## Check on an iPhone
 
 Use a real iPhone to assess camera focus, the flashlight, document scanning, subject lifting, haptics and animation performance. Try your own photos on a device with Apple Intelligence enabled to check generated names and location suggestions. Vision provides a fallback when the on-device model is unavailable. Check Siri, Spotlight and notification delivery on device too.

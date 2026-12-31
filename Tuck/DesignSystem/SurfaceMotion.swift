@@ -6,6 +6,11 @@ extension View {
         modifier(Arrival(index: index))
     }
 
+    /// Rises into place as the splash opens, and never again after that.
+    func emerge(index: Int, from distance: CGFloat = 34) -> some View {
+        modifier(Emergence(index: index, distance: distance))
+    }
+
     /// One-shot glint across a surface each time the trigger changes.
     func glint(trigger: some Equatable) -> some View {
         modifier(Glint(trigger: trigger))
@@ -30,6 +35,23 @@ private struct Arrival: ViewModifier {
                     visible = true
                 }
             }
+    }
+}
+
+private struct Emergence: ViewModifier {
+    let index: Int
+    let distance: CGFloat
+    @Environment(Splash.self) private var splash: Splash?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        let waiting = splash?.phase == .gathering && !reduceMotion
+        let delay = 0.05 + Double(min(max(index, 0), 7)) * 0.04
+        content
+            .scaleEffect(waiting ? 0.9 : 1)
+            .offset(y: waiting ? distance : 0)
+            .opacity(waiting ? 0 : 1)
+            .animation(Motion.settle.delay(delay), value: waiting)
     }
 }
 

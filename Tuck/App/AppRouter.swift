@@ -38,6 +38,8 @@ final class AppRouter {
     var isSearching = false {
         didSet { if isSearching { isWelcoming = false } }
     }
+    /// Something other than Home or the welcome is asking for the screen.
+    var isRedirected: Bool { isCapturing || isSearching || !path.isEmpty }
     /// Prefills search, e.g. from Siri or a suggestion chip.
     var pendingQuery: String?
     /// Set right after saving so Home can play the "tucked in" arrival, then clears it.
