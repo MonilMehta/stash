@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Stash E1 — S-curve</title>
+  <defs>
+    <linearGradient id="paper" x2=".44" y2="1">
+      <stop stop-color="#FFFAEE"/>
+      <stop offset=".58" stop-color="#FFF2DF"/>
+      <stop offset="1" stop-color="#F0DFCA"/>
+    </linearGradient>
+    <radialGradient id="paper-light" cx=".14" cy=".07" r=".83">
+      <stop stop-color="#FFFDF8" stop-opacity=".76"/>
+      <stop offset="1" stop-color="#FFFDF8" stop-opacity="0"/>
+    </radialGradient>
+    <rect id="object" x="254" y="159" width="475" height="525" rx="111"
+      transform="rotate(16 491.5 421.5)"/>
+    <path id="pocket" d="
+      M154 542
+      C154 499 178 473 210 477
+      C266 484 305 545 365 532
+      C449 513.8 470 420 527 353
+      C585.7 284 665 263 730 300
+      C814.5 348.1 858 443 864 547
+      C872.9 701 774 808 629 838
+      C452.1 874.6 293 813 211 700
+      C176.2 652 154 592 154 542
+      Z"/>
+    <clipPath id="object-edge"><use xlink:href="#object"/></clipPath>
+    <clipPath id="pocket-edge"><use xlink:href="#pocket"/></clipPath>
+
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="424" y1="149" x2="577" y2="572">
+      <stop stop-color="#3A4067"/>
+      <stop offset=".47" stop-color="#222747"/>
+      <stop offset="1" stop-color="#0F132D"/>
+    </linearGradient>
+    <linearGradient id="ink-rim" gradientUnits="userSpaceOnUse" x1="420" y1="120" x2="615" y2="509">
+      <stop stop-color="#F6EBE7" stop-opacity=".68"/>
+      <stop offset=".55" stop-color="#DEDCF8" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#A8A9CB" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vermilion" gradientUnits="userSpaceOnUse" x1="390" y1="355" x2="601" y2="833">
+      <stop stop-color="#FF9863"/>
+      <stop offset=".43" stop-color="#FF622F"/>
+      <stop offset=".78" stop-color="#F74720"/>
+      <stop offset="1" stop-color="#E63218"/>
+    </linearGradient>
+    <linearGradient id="pocket-rim" gradientUnits="userSpaceOnUse" x1="421" y1="346" x2="553" y2="775">
+      <stop stop-color="#FFF5D9" stop-opacity=".94"/>
+      <stop offset=".45" stop-color="#FFC198" stop-opacity=".62"/>
+      <stop offset=".66" stop-color="#FFB591" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#A42A14" stop-opacity=".26"/>
+    </linearGradient>
+    <filter id="shadow-soft" x="-.3" y="-.3" width="1.6" height="1.7">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="shadow-near" x="-.2" y="-.2" width="1.4" height="1.4">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#paper)"/>
+  <rect width="1024" height="1024" fill="url(#paper-light)"/>
+
+  <use xlink:href="#object" transform="translate(4 16)" fill="#4F352C" opacity=".17" filter="url(#shadow-soft)"/>
+  <use xlink:href="#object" fill="url(#ink)"/>
+  <use xlink:href="#object" clip-path="url(#object-edge)" fill="none" stroke="url(#ink-rim)" stroke-width="5"/>
+
+  <use xlink:href="#pocket" transform="translate(3 17)" fill="#872D15" opacity=".19" filter="url(#shadow-soft)"/>
+  <use xlink:href="#pocket" transform="translate(0 6)" fill="#7D2D1A" opacity=".17" filter="url(#shadow-near)"/>
+  <use xlink:href="#pocket" fill="url(#vermilion)"/>
+  <use xlink:href="#pocket" clip-path="url(#pocket-edge)" fill="none" stroke="url(#pocket-rim)" stroke-width="6"/>
+</svg>

@@ -1,0 +1,12 @@
+**I recommend A, Pip.** Its curled shape captures the feeling of keeping something safe, stays expressive at 60 px, and extends naturally into a family of characters. E is my strongest glyph alternative.
+
+[View all six concepts](design/icon-concepts-2/contact.png) · [App preview](design/icon-concepts-2/app-preview.png) · [Research](design/icon-concepts-2/research.md)
+
+- **[A · Pip](design/icon-concepts-2/sheet-A.png)** — A warm, curious creature tucked into its own sweeping arm.
+- **[B · Kip](design/icon-concepts-2/B.png)** — A cheerful violet pouch with overlapping folds.
+- **[C · Pea](design/icon-concepts-2/C.png)** — A mint-green guardian holding a golden keepsake.
+- **[D · Pleat](design/icon-concepts-2/D.png)** — A luminous folded pocket in electric blue.
+- **[E · Cove](design/icon-concepts-2/sheet-E.png)** — A glowing orb nestled in a protective crescent.
+- **[F · Coil](design/icon-concepts-2/F.png)** — A continuous emerald ribbon curling inward on lime.
+
+All six masters are verified 1024 × 1024 unmasked PNGs. The [Core Graphics source](design/icon-concepts-2/source/main.swift) and [transparent characters](design/icon-concepts-2/companions/) are included. The app remains unchanged.

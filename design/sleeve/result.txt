@@ -1,0 +1,5 @@
+I recommend **E2**. Its deep scoop makes the tuck clearest at 60 px while keeping the original palette. [Contact sheet](/Users/monil/code/Tuck/design/sleeve/contact.png) · [Vector sources](/Users/monil/code/Tuck/design/sleeve/source/README.md)
+
+- **E1** sweeps the vermilion opening into a diagonal S-curve. [PNG](/Users/monil/code/Tuck/design/sleeve/E1.png)
+- **E2** pairs a fitted pocket with a deep thumb scoop and a crisp wedge of cream. [PNG](/Users/monil/code/Tuck/design/sleeve/E2.png)
+- **E3** tucks a softly lit amber pebble into a tapered indigo sleeve. [PNG](/Users/monil/code/Tuck/design/sleeve/E3.png)

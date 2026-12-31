@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
+  <title>Stash — Scoop</title>
+  <defs>
+    <linearGradient id="cream" x1="0" y1="3" x2="74" y2="108" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFBF4"/>
+      <stop offset=".48" stop-color="#FFF5E4"/>
+      <stop offset="1" stop-color="#F1E2CD"/>
+    </linearGradient>
+    <linearGradient id="navy" x1="33" y1="15" x2="61" y2="66" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#303858"/>
+      <stop offset=".64" stop-color="#1A203D"/>
+      <stop offset="1" stop-color="#12172E"/>
+    </linearGradient>
+    <linearGradient id="navy-edge" x1="35" y1="14" x2="53" y2="61" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#CBD4F7" stop-opacity=".62"/>
+      <stop offset=".58" stop-color="#AFB9DF" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#AFB9DF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="vermilion" x1="30" y1="37" x2="61" y2="87" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF8350"/>
+      <stop offset=".52" stop-color="#FF572E"/>
+      <stop offset="1" stop-color="#E93218"/>
+    </linearGradient>
+    <linearGradient id="lip-light" x1="31" y1="37" x2="57" y2="74" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF3DE" stop-opacity=".92"/>
+      <stop offset=".36" stop-color="#FFE0C5" stop-opacity=".66"/>
+      <stop offset=".73" stop-color="#FFA27B" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFA27B" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-35%" y="-40%" width="170%" height="190%">
+      <feGaussianBlur stdDeviation="1.7"/>
+    </filter>
+    <filter id="tight-shadow" x="-35%" y="-40%" width="170%" height="190%">
+      <feGaussianBlur stdDeviation=".58"/>
+    </filter>
+
+    <!-- Tile and scoop on the 100-unit canvas. -->
+    <path id="object" d="M38 13 H55 C64 13 67 17.8 67 25.5 V62
+      C67 70 62.5 74.5 54.5 74.5 H38 C29.8 74.5 25 69.7 25 61.5 V26
+      C25 17.8 29.8 13 38 13 Z"/>
+    <path id="sleeve" d="M15.7 43 C15.7 39.2 18 36.2 22 36.2
+      C27.2 36.2 31.2 38.2 35.7 43.2 L50.2 58.6
+      C54.8 63.49 60.9 63.99 64.7 58.36 L73 46.06
+      C76.3 41.17 82.5 42.45 82.5 48.8
+      C82.5 66.3 72.4 81.6 55.35 84.8
+      C37.8 88.09 22.2 77 17.6 57.5
+      C16.45 52.625 15.7 48.5 15.7 43 Z"/>
+    <clipPath id="object-clip"><use href="#object"/></clipPath>
+    <clipPath id="sleeve-clip"><use href="#sleeve"/></clipPath>
+  </defs>
+
+  <rect width="100" height="100" fill="url(#cream)"/>
+  <g transform="translate(1.7 0)">
+    <g transform="translate(-.2 1.5) rotate(-17 46 45)">
+      <use href="#object" fill="#57312C" opacity=".13" filter="url(#soft-shadow)" transform="translate(.45 1.5)"/>
+      <use href="#object" fill="url(#navy)"/>
+      <use href="#object" clip-path="url(#object-clip)" fill="none" stroke="url(#navy-edge)" stroke-width=".46"/>
+    </g>
+    <use href="#sleeve" fill="#862813" opacity=".18" filter="url(#soft-shadow)" transform="translate(.2 1.85)"/>
+    <use href="#sleeve" fill="#81250D" opacity=".16" filter="url(#tight-shadow)" transform="translate(0 .54)"/>
+    <use href="#sleeve" fill="url(#vermilion)"/>
+    <g clip-path="url(#sleeve-clip)" fill="none">
+      <use href="#sleeve" stroke="#91200C" stroke-opacity=".16" stroke-width=".39"/>
+      <use href="#sleeve" stroke="url(#lip-light)" stroke-width=".50"/>
+    </g>
+  </g>
+</svg>

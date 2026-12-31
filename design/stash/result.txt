@@ -1,0 +1,11 @@
+**I recommend [A · Fold](design/stash/sheet-A.png).** The strongest silhouette at 60 px, with a folded S that captures the act of putting something away.
+
+[Compare all five](design/stash/contact.png) · [36 original sketches](design/stash/process/01-sketches.png) · [Vector sources](design/stash/source/README.md)
+
+- **[A · Fold](design/stash/A.png)** — A white ribbon S tucked into a golden pocket.
+- **[B · Slot](design/stash/B.png)** — A cobalt object settling into a precisely cut recess.
+- **[C · Drawers](design/stash/C.png)** — Two stacked drawers defined by matching thumb cuts.
+- **[D · Hinge](design/stash/D.png)** — A mint lid lifting to reveal a hidden object.
+- **[E · Sleeve](design/stash/E.png)** — A midnight-blue object slipping behind a vermilion fold.
+
+All five masters are opaque, unmasked 1024 × 1024 PNGs. The app remains unchanged.

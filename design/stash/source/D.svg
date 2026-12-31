@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100" fill-rule="evenodd">
+<title>Stash — Hinge</title>
+<defs>
+<linearGradient id="p1" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="69" y2="102"><stop offset="0" stop-color="#087866"/><stop offset="0.5" stop-color="#004D47"/><stop offset="1" stop-color="#003531"/></linearGradient>
+<radialGradient id="p2" cx="15%" cy="0%" r="79%"><stop stop-color="#FFF" stop-opacity="0.085"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient>
+<filter id="p3" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="1.548"/></filter>
+<filter id="p4" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="0.4068"/></filter>
+<linearGradient id="p5" gradientUnits="userSpaceOnUse" x1="60" y1="34" x2="62" y2="49"><stop offset="0" stop-color="#FFEC89"/><stop offset="0.5" stop-color="#FFCA2E"/><stop offset="1" stop-color="#FFA014"/></linearGradient>
+<clipPath id="p6"><path d="M78 50.5 L78 60 C78 63.866 74.866 67 71 67 L55 67 C51.134 67 48 63.866 48 60 L48 41 C48 37.134 51.134 34 55 34 L71 34 C74.866 34 78 37.134 78 41 Z"/></clipPath>
+<linearGradient id="p7" gradientUnits="userSpaceOnUse" x1="58" y1="34" x2="65" y2="67"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.04"/><stop offset="1" stop-color="#000000" stop-opacity="0.09"/></linearGradient>
+<filter id="p8" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="2.0425"/></filter>
+<filter id="p9" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="0.5367"/></filter>
+<linearGradient id="p10" gradientUnits="userSpaceOnUse" x1="42" y1="14" x2="50" y2="44"><stop offset="0" stop-color="#E0FFD3"/><stop offset="0.5" stop-color="#96FAC9"/><stop offset="1" stop-color="#4CD3A8"/></linearGradient>
+<clipPath id="p11"><path d="M17.6291 48.8352 C14.0037 38.8745 17.53 31.3124 27.4907 27.687 L76.3547 9.9019 Q78.9389 8.9614 79.8794 11.5455 L82.5301 18.8281 C84.5822 24.4663 82.7892 28.3114 77.151 30.3635 L21.4743 50.6282 Q18.6552 51.6543 17.6291 48.8352 Z"/></clipPath>
+<linearGradient id="p12" gradientUnits="userSpaceOnUse" x1="44.7952" y1="9.6509" x2="51.7952" y2="50.902"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.8"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.04"/><stop offset="1" stop-color="#000000" stop-opacity="0.09"/></linearGradient>
+<filter id="p13" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="2.15"/></filter>
+<filter id="p14" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="0.565"/></filter>
+<linearGradient id="p15" gradientUnits="userSpaceOnUse" x1="50" y1="49" x2="54" y2="83"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.48" stop-color="#F9FBFF"/><stop offset="1" stop-color="#D6F5EC"/></linearGradient>
+<clipPath id="p16"><path d="M14 51.5 Q14 49 16.5 49 L83.5 49 Q86 49 86 51.5 L86 56 C86 73.6 76.6 83 59 83 L41 83 C23.4 83 14 73.6 14 56 Z"/></clipPath>
+<linearGradient id="p17" gradientUnits="userSpaceOnUse" x1="45" y1="49" x2="52" y2="83"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.04"/><stop offset="1" stop-color="#000000" stop-opacity="0.09"/></linearGradient>
+</defs>
+<path fill="url(#p1)" d="M0 0 L100 0 L100 100 L0 100 Z"/>
+<rect width="100" height="100" fill="url(#p2)"/>
+<path opacity="0.25" fill="#002421" filter="url(#p3)" transform="translate(0.1296 1.764)" d="M78 50.5 L78 60 C78 63.866 74.866 67 71 67 L55 67 C51.134 67 48 63.866 48 60 L48 41 C48 37.134 51.134 34 55 34 L71 34 C74.866 34 78 37.134 78 41 Z"/>
+<path opacity="0.21" fill="#002421" filter="url(#p4)" transform="translate(0 0.4536)" d="M78 50.5 L78 60 C78 63.866 74.866 67 71 67 L55 67 C51.134 67 48 63.866 48 60 L48 41 C48 37.134 51.134 34 55 34 L71 34 C74.866 34 78 37.134 78 41 Z"/>
+<path fill="url(#p5)" d="M78 50.5 L78 60 C78 63.866 74.866 67 71 67 L55 67 C51.134 67 48 63.866 48 60 L48 41 C48 37.134 51.134 34 55 34 L71 34 C74.866 34 78 37.134 78 41 Z"/>
+<g clip-path="url(#p6)">
+<path fill="none" stroke-width="0.55" stroke-linejoin="round" stroke="url(#p7)" d="M78 50.5 L78 60 C78 63.866 74.866 67 71 67 L55 67 C51.134 67 48 63.866 48 60 L48 41 C48 37.134 51.134 34 55 34 L71 34 C74.866 34 78 37.134 78 41 Z"/>
+</g>
+<path opacity="0.25" fill="#002421" filter="url(#p8)" transform="translate(0.171 2.3275)" d="M17.6291 48.8352 C14.0037 38.8745 17.53 31.3124 27.4907 27.687 L76.3547 9.9019 Q78.9389 8.9614 79.8794 11.5455 L82.5301 18.8281 C84.5822 24.4663 82.7892 28.3114 77.151 30.3635 L21.4743 50.6282 Q18.6552 51.6543 17.6291 48.8352 Z"/>
+<path opacity="0.21" fill="#002421" filter="url(#p9)" transform="translate(0 0.5985)" d="M17.6291 48.8352 C14.0037 38.8745 17.53 31.3124 27.4907 27.687 L76.3547 9.9019 Q78.9389 8.9614 79.8794 11.5455 L82.5301 18.8281 C84.5822 24.4663 82.7892 28.3114 77.151 30.3635 L21.4743 50.6282 Q18.6552 51.6543 17.6291 48.8352 Z"/>
+<path fill="url(#p10)" d="M17.6291 48.8352 C14.0037 38.8745 17.53 31.3124 27.4907 27.687 L76.3547 9.9019 Q78.9389 8.9614 79.8794 11.5455 L82.5301 18.8281 C84.5822 24.4663 82.7892 28.3114 77.151 30.3635 L21.4743 50.6282 Q18.6552 51.6543 17.6291 48.8352 Z"/>
+<g clip-path="url(#p11)">
+<path fill="none" stroke-width="0.55" stroke-linejoin="round" stroke="url(#p12)" d="M17.6291 48.8352 C14.0037 38.8745 17.53 31.3124 27.4907 27.687 L76.3547 9.9019 Q78.9389 8.9614 79.8794 11.5455 L82.5301 18.8281 C84.5822 24.4663 82.7892 28.3114 77.151 30.3635 L21.4743 50.6282 Q18.6552 51.6543 17.6291 48.8352 Z"/>
+</g>
+<path opacity="0.25" fill="#002421" filter="url(#p13)" transform="translate(0.18 2.45)" d="M14 51.5 Q14 49 16.5 49 L83.5 49 Q86 49 86 51.5 L86 56 C86 73.6 76.6 83 59 83 L41 83 C23.4 83 14 73.6 14 56 Z"/>
+<path opacity="0.21" fill="#002421" filter="url(#p14)" transform="translate(0 0.63)" d="M14 51.5 Q14 49 16.5 49 L83.5 49 Q86 49 86 51.5 L86 56 C86 73.6 76.6 83 59 83 L41 83 C23.4 83 14 73.6 14 56 Z"/>
+<path fill="url(#p15)" d="M14 51.5 Q14 49 16.5 49 L83.5 49 Q86 49 86 51.5 L86 56 C86 73.6 76.6 83 59 83 L41 83 C23.4 83 14 73.6 14 56 Z"/>
+<g clip-path="url(#p16)">
+<path fill="none" stroke-width="0.55" stroke-linejoin="round" stroke="url(#p17)" d="M14 51.5 Q14 49 16.5 49 L83.5 49 Q86 49 86 51.5 L86 56 C86 73.6 76.6 83 59 83 L41 83 C23.4 83 14 73.6 14 56 Z"/>
+</g>
+</svg>

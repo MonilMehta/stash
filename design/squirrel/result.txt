@@ -1,0 +1,9 @@
+**I recommend [A — Cache](design/squirrel/sheet-A.png).** It reads immediately as a squirrel at 60 px, and the orange circle held close captures the app’s purpose.
+
+[Compare all five](design/squirrel/contact.png) · [45 sketches](design/squirrel/process/01-sketches.png) · [Vector source](design/squirrel/source/)
+
+- [A — Cache](design/squirrel/A.png) — A russet tail and chestnut silhouette cradle a saved object.
+- [B — Fold](design/squirrel/B.png) — A golden tail folds into a pocket against midnight ink.
+- [C — Swash](design/squirrel/C.png) — A sweeping S doubles as the squirrel’s tail and haunch.
+- [D — Bound](design/squirrel/D.png) — A leaping silhouette brings energy to the mark.
+- [E — Roundel](design/squirrel/E.png) — Concentric curves suggest a hiding place in cobalt and butter yellow.

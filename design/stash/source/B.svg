@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100" fill-rule="evenodd">
+<title>Stash — Slot</title>
+<defs>
+<linearGradient id="p1" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="69" y2="102"><stop offset="0" stop-color="#FFEB85"/><stop offset="0.5" stop-color="#FFD847"/><stop offset="1" stop-color="#FFB927"/></linearGradient>
+<radialGradient id="p2" cx="15%" cy="0%" r="79%"><stop stop-color="#FFF" stop-opacity="0.1"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient>
+<filter id="p3" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="1.806"/></filter>
+<filter id="p4" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="0.4746"/></filter>
+<linearGradient id="p5" gradientUnits="userSpaceOnUse" x1="43" y1="49" x2="49" y2="79"><stop offset="0" stop-color="#343956"/><stop offset="0.5" stop-color="#181D38"/><stop offset="1" stop-color="#10132C"/></linearGradient>
+<clipPath id="p6"><path d="M23.75 51.25 L23.75 55.75 C23.75 60.6 26.4 63.25 31.25 63.25 L68.75 63.25 C73.6 63.25 76.25 60.6 76.25 55.75 L76.25 51.25 C76.25 48.55 77.8 47.65 80.2 48.85 C85.8 51.65 89 57.25 89 63.25 C89 73.35 82.25 80 71.25 80 L28.75 80 C17.75 80 11 73.35 11 63.25 C11 57.25 14.2 51.65 19.8 48.85 C22.2 47.65 23.75 48.55 23.75 51.25 Z"/></clipPath>
+<linearGradient id="p7" gradientUnits="userSpaceOnUse" x1="45" y1="48.3285" x2="52" y2="80"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.48"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.04"/><stop offset="1" stop-color="#000000" stop-opacity="0.09"/></linearGradient>
+<filter id="p8" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="1.6125"/></filter>
+<filter id="p9" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="0.4238"/></filter>
+<linearGradient id="p10" gradientUnits="userSpaceOnUse" x1="43" y1="14" x2="53" y2="59"><stop offset="0" stop-color="#567AFF"/><stop offset="0.5" stop-color="#2C40EF"/><stop offset="1" stop-color="#1A26B8"/></linearGradient>
+<clipPath id="p11"><path d="M41 18 C47 12 53 12 59 18 L70.5 29.5 C76.5 35.5 76.5 41.5 70.5 47.5 L62 56 C60.5 57.5 59.5 58 57 58 L43 58 C40.5 58 39.5 57.5 38 56 L29.5 47.5 C23.5 41.5 23.5 35.5 29.5 29.5 Z"/></clipPath>
+<linearGradient id="p12" gradientUnits="userSpaceOnUse" x1="45" y1="13.5" x2="52" y2="58"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.04"/><stop offset="1" stop-color="#000000" stop-opacity="0.09"/></linearGradient>
+</defs>
+<path fill="url(#p1)" d="M0 0 L100 0 L100 100 L0 100 Z"/>
+<rect width="100" height="100" fill="url(#p2)"/>
+<path opacity="0.215" fill="#97450A" filter="url(#p3)" transform="translate(0.1512 2.058)" d="M23.75 51.25 L23.75 55.75 C23.75 60.6 26.4 63.25 31.25 63.25 L68.75 63.25 C73.6 63.25 76.25 60.6 76.25 55.75 L76.25 51.25 C76.25 48.55 77.8 47.65 80.2 48.85 C85.8 51.65 89 57.25 89 63.25 C89 73.35 82.25 80 71.25 80 L28.75 80 C17.75 80 11 73.35 11 63.25 C11 57.25 14.2 51.65 19.8 48.85 C22.2 47.65 23.75 48.55 23.75 51.25 Z"/>
+<path opacity="0.1806" fill="#97450A" filter="url(#p4)" transform="translate(0 0.5292)" d="M23.75 51.25 L23.75 55.75 C23.75 60.6 26.4 63.25 31.25 63.25 L68.75 63.25 C73.6 63.25 76.25 60.6 76.25 55.75 L76.25 51.25 C76.25 48.55 77.8 47.65 80.2 48.85 C85.8 51.65 89 57.25 89 63.25 C89 73.35 82.25 80 71.25 80 L28.75 80 C17.75 80 11 73.35 11 63.25 C11 57.25 14.2 51.65 19.8 48.85 C22.2 47.65 23.75 48.55 23.75 51.25 Z"/>
+<path fill="url(#p5)" d="M23.75 51.25 L23.75 55.75 C23.75 60.6 26.4 63.25 31.25 63.25 L68.75 63.25 C73.6 63.25 76.25 60.6 76.25 55.75 L76.25 51.25 C76.25 48.55 77.8 47.65 80.2 48.85 C85.8 51.65 89 57.25 89 63.25 C89 73.35 82.25 80 71.25 80 L28.75 80 C17.75 80 11 73.35 11 63.25 C11 57.25 14.2 51.65 19.8 48.85 C22.2 47.65 23.75 48.55 23.75 51.25 Z"/>
+<g clip-path="url(#p6)">
+<path fill="none" stroke-width="0.55" stroke-linejoin="round" stroke="url(#p7)" d="M23.75 51.25 L23.75 55.75 C23.75 60.6 26.4 63.25 31.25 63.25 L68.75 63.25 C73.6 63.25 76.25 60.6 76.25 55.75 L76.25 51.25 C76.25 48.55 77.8 47.65 80.2 48.85 C85.8 51.65 89 57.25 89 63.25 C89 73.35 82.25 80 71.25 80 L28.75 80 C17.75 80 11 73.35 11 63.25 C11 57.25 14.2 51.65 19.8 48.85 C22.2 47.65 23.75 48.55 23.75 51.25 Z"/>
+</g>
+<path opacity="0.2175" fill="#B9520A" filter="url(#p8)" transform="translate(0.135 1.8375)" d="M41 18 C47 12 53 12 59 18 L70.5 29.5 C76.5 35.5 76.5 41.5 70.5 47.5 L62 56 C60.5 57.5 59.5 58 57 58 L43 58 C40.5 58 39.5 57.5 38 56 L29.5 47.5 C23.5 41.5 23.5 35.5 29.5 29.5 Z"/>
+<path opacity="0.1827" fill="#B9520A" filter="url(#p9)" transform="translate(0 0.4725)" d="M41 18 C47 12 53 12 59 18 L70.5 29.5 C76.5 35.5 76.5 41.5 70.5 47.5 L62 56 C60.5 57.5 59.5 58 57 58 L43 58 C40.5 58 39.5 57.5 38 56 L29.5 47.5 C23.5 41.5 23.5 35.5 29.5 29.5 Z"/>
+<path fill="url(#p10)" d="M41 18 C47 12 53 12 59 18 L70.5 29.5 C76.5 35.5 76.5 41.5 70.5 47.5 L62 56 C60.5 57.5 59.5 58 57 58 L43 58 C40.5 58 39.5 57.5 38 56 L29.5 47.5 C23.5 41.5 23.5 35.5 29.5 29.5 Z"/>
+<g clip-path="url(#p11)">
+<path fill="none" stroke-width="0.55" stroke-linejoin="round" stroke="url(#p12)" d="M41 18 C47 12 53 12 59 18 L70.5 29.5 C76.5 35.5 76.5 41.5 70.5 47.5 L62 56 C60.5 57.5 59.5 58 57 58 L43 58 C40.5 58 39.5 57.5 38 56 L29.5 47.5 C23.5 41.5 23.5 35.5 29.5 29.5 Z"/>
+</g>
+</svg>

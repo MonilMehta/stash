@@ -1,0 +1,11 @@
+**Recommendation — [A · Slip](design/icon-concepts-3/sheet-A.png).** The strongest silhouette at 60 px. Its yellow fold captures the act of tucking something away and carries naturally into the wordmark and photo cards.
+
+[Compare all five](design/icon-concepts-3/contact.png) · [Home screen](design/icon-concepts-3/home-screen.png) · [App preview](design/icon-concepts-3/app-preview.png) · [24 original sketches](design/icon-concepts-3/process/01-sketches.png)
+
+- **[A · Slip](design/icon-concepts-3/A.png)** — A cobalt T disappearing into a butter-yellow fold.
+- **[B · Sleeve](design/icon-concepts-3/B.png)** — A yellow slip tucked into a white drawer.
+- **[C · Spot](design/icon-concepts-3/C.png)** — A blue dot nestled in a precisely curved corner.
+- **[D · Loop](design/icon-concepts-3/D.png)** — A folded lowercase t in mint and deep green.
+- **[E · Print](design/icon-concepts-3/E.png)** — A tilted photograph secured by a vermilion corner.
+
+All five masters are unmasked, opaque 1024 × 1024 PNGs. The app preview uses real bundled photographs. The app itself is unchanged.
