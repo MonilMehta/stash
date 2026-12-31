@@ -55,7 +55,7 @@ struct DetailHero: View {
                             .overlay(alignment: .bottomTrailing) {
                                 Image(systemName: "arrow.up.left.and.arrow.down.right")
                                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                                    .foregroundStyle(Theme.cobalt)
+                                    .foregroundStyle(Theme.accent)
                                     .frame(minWidth: 44, minHeight: 44)
                                     .glassEffect(.regular.interactive(), in: .circle)
                                     .padding(Theme.Space.m)
@@ -85,7 +85,7 @@ struct DetailHero: View {
                                 } else {
                                     Image(systemName: "photo")
                                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                                        .foregroundStyle(Theme.cobalt)
+                                        .foregroundStyle(Theme.accent)
                                 }
                             }
                             .frame(width: 44, height: 44)

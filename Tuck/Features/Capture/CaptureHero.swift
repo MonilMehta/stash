@@ -124,7 +124,7 @@ struct CapturePocket: View {
         ZStack(alignment: .top) {
             if front {
                 UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14)
-                    .fill(Theme.cobaltFill)
+                    .fill(Theme.accentFill)
                     .overlay(alignment: .top) {
                         GeometryReader { pocket in
                             Path { path in

@@ -119,7 +119,7 @@ private struct HomeStickerLabel: View {
                 if item.isFavorite {
                     Image(systemName: "heart.fill")
                         .font(.caption)
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                 }
                 Text(item.title)
                     .font(.headline)

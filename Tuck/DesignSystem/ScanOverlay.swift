@@ -73,12 +73,12 @@ private struct ScanMarks: View {
         Canvas { context, size in
             let bounds = CGRect(origin: .zero, size: size)
             if still {
-                context.fill(Path(bounds), with: .color(Theme.cobalt.opacity(0.08)))
+                context.fill(Path(bounds), with: .color(Theme.accent.opacity(0.08)))
             } else {
                 let head = phase * size.height
                 let strip = CGRect(x: 0, y: head - 72, width: size.width, height: 100)
                 let light = ShaderLibrary.default.tuckScanLight(
-                    .float(size.width), .float(head), .color(Theme.cobaltFill), .color(Theme.white)
+                    .float(size.width), .float(head), .color(Theme.accentFill), .color(Theme.white)
                 )
                 if strip.intersects(bounds) {
                     context.fill(Path(strip.intersection(bounds)), with: .shader(light, bounds: bounds))
@@ -98,7 +98,7 @@ private struct ScanMarks: View {
                     .trimmedPath(from: 0, to: progress)
                 context.opacity = fade
                 context.stroke(path, with: .color(Theme.white.opacity(0.8)), lineWidth: 2.5)
-                context.stroke(path, with: .color(Theme.cobaltFill), lineWidth: 1.25)
+                context.stroke(path, with: .color(Theme.accentFill), lineWidth: 1.25)
             }
         }
         .clipped()

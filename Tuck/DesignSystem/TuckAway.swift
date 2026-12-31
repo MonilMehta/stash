@@ -75,5 +75,5 @@ private struct TuckAwayEffect: ViewModifier, Animatable {
     }
     .padding(Theme.Space.l)
     .background(Theme.canvas)
-    .tint(Theme.cobalt)
+    .tint(Theme.accent)
 }

@@ -16,7 +16,10 @@ struct ItemDetailView: View {
                 DetailContents(item: item).id(itemID)
             } else {
                 ContentUnavailableView {
-                    Text("This item is gone").font(.display(.title2))
+                    VStack(spacing: Theme.Space.m) {
+                        PropCard(prop: .passport)
+                        Text("This item is gone").font(.display(.title2))
+                    }
                 } description: {
                     Text("Go back to find another item.")
                 }
@@ -146,7 +149,7 @@ private struct DetailTitle: View {
                     .accessibilityLabel("Cancel rename")
                     Button(action: save) {
                         Image(systemName: "checkmark")
-                            .foregroundStyle(Theme.cobalt)
+                            .foregroundStyle(Theme.accent)
                             .frame(minWidth: 44, minHeight: 44)
                     }
                     .disabled(draft.trimmed.isEmpty)
@@ -170,7 +173,7 @@ private struct DetailTitle: View {
                             .foregroundStyle(Theme.ink)
                         Image(systemName: "pencil")
                             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                            .foregroundStyle(Theme.cobalt)
+                            .foregroundStyle(Theme.accent)
                     }
                     .frame(minHeight: 44)
                     .contentShape(.rect)

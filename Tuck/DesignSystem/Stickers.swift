@@ -155,7 +155,7 @@ private struct DieCut: View {
 private enum StickerSamples {
     static let key: UIImage = {
         let symbol = UIImage(systemName: "key.fill")?
-            .withTintColor(UIColor(Theme.cobaltFill), renderingMode: .alwaysOriginal)
+            .withTintColor(UIColor(Theme.accentFill), renderingMode: .alwaysOriginal)
         let size = CGSize(width: 200, height: 200)
         return UIGraphicsImageRenderer(size: size).image { _ in
             symbol?.draw(in: CGRect(origin: .zero, size: size))

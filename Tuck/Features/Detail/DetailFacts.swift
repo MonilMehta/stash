@@ -27,7 +27,7 @@ struct DetailFacts: View {
                                                            to: calendar.startOfDay(for: expiry)).day ?? 0
                         VStack(alignment: .leading, spacing: Theme.Space.xs) {
                             Text(countdown(days)).font(.headline)
-                                .foregroundStyle(days < 0 ? Theme.coral : Theme.cobalt)
+                                .foregroundStyle(days < 0 ? Theme.coral : Theme.accent)
                             Text(expiry, style: .date).foregroundStyle(Theme.inkSoft)
                         }
                         .accessibilityElement(children: .combine)
@@ -97,7 +97,7 @@ private struct DetailTranscript: View {
                     Text("Text in photo").font(.display(.title3))
                     Spacer()
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
@@ -115,7 +115,7 @@ private struct DetailTranscript: View {
                     copied = true
                 } label: {
                     Label(copied ? "Copied" : "Copy text", systemImage: copied ? "checkmark" : "doc.on.doc")
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                         .frame(minHeight: 44)
                 }
                 .sensoryFeedback(.success, trigger: copied) { _, value in value }
@@ -164,7 +164,7 @@ struct DetailTrail: View {
                     withAnimation(reduced ? Motion.reduced : Motion.snappy) { showAll.toggle() }
                 } label: {
                     Text(showAll ? "Show less" : "Show all moves")
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                         .frame(minHeight: 44)
                 }
             }

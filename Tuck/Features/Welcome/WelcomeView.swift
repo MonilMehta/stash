@@ -66,7 +66,7 @@ struct WelcomeView: View {
             controls
         }
         .multilineTextAlignment(.center)
-        .background(Theme.canvas.ignoresSafeArea())
+        .background(SkyBackground())
         .sensoryFeedback(.selection, trigger: page)
         .accessibilityScrollAction { direction in
             if direction == .trailing { select(page + 1) }
@@ -105,7 +105,7 @@ struct WelcomeView: View {
             }
         }
         .font(.headline)
-        .foregroundStyle(Theme.cobalt)
+        .foregroundStyle(Theme.accent)
         .buttonStyle(PressableStyle())
         .padding(.horizontal, Theme.Space.l)
     }
@@ -126,7 +126,7 @@ struct WelcomeView: View {
         return VStack(spacing: 12) {
             Text(title)
                 .font(.display(large ? .title2 : .largeTitle))
-                .foregroundStyle(Theme.cobalt)
+                .foregroundStyle(Theme.accent)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($reading, equals: index)
             Text(body)
@@ -151,7 +151,7 @@ struct WelcomeView: View {
             HStack(spacing: Theme.Space.s) {
                 ForEach(Self.steps.indices, id: \.self) { index in
                     Capsule()
-                        .fill(page == index ? Theme.cobalt : Theme.inkSoft.opacity(0.36))
+                        .fill(page == index ? Theme.accent : Theme.inkSoft.opacity(0.36))
                         .frame(width: page == index && !reduceMotion ? 24 : 8, height: 8)
                 }
             }

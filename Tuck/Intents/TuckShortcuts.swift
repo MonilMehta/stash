@@ -120,7 +120,7 @@ private struct TuckItemSnippet: View {
                 if let place = item.place {
                     ViewThatFits(in: .horizontal) {
                         PlaceTag(text: place, symbol: item.symbol).fixedSize()
-                        Text(place).font(.headline).foregroundStyle(Theme.cobalt)
+                        Text(place).font(.headline).foregroundStyle(Theme.accent)
                     }
                 }
                 if !item.spot.isEmpty {

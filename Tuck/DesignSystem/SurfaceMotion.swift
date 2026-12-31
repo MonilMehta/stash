@@ -79,7 +79,7 @@ private struct GlintPass: ViewModifier, Animatable {
         ForEach(0..<4) { index in
             Text(["Car keys", "Passport", "Headphones", "Charger"][index])
                 .font(.display(.title2))
-                .foregroundStyle(Theme.cobalt)
+                .foregroundStyle(Theme.accent)
                 .glint(trigger: highlight)
                 .arrive(index: index)
         }

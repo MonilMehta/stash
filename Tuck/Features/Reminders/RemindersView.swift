@@ -20,10 +20,12 @@ struct RemindersView: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     Text("Reminders")
                         .font(.display())
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                         .accessibilityAddTraits(.isHeader)
                     if groups.isEmpty {
                         VStack(alignment: .leading, spacing: Theme.Space.s) {
+                            PropCard(prop: .receipt)
+                                .padding(.bottom, Theme.Space.m)
                             Text("Nothing due").font(.display(.title2))
                             Text("Open an item to add a reminder. Expiry dates also show up here.")
                                 .foregroundStyle(Theme.inkSoft)
@@ -34,7 +36,7 @@ struct RemindersView: View {
                         if let entries = groups[range] {
                             Text(range.rawValue)
                                 .font(.display(.title3))
-                                .foregroundStyle(range == .overdue ? Theme.coral : Theme.cobalt)
+                                .foregroundStyle(range == .overdue ? Theme.coral : Theme.accent)
                                 .accessibilityAddTraits(.isHeader)
                                 .padding(.top, Theme.Space.l)
                                 .padding(.bottom, Theme.Space.s)
@@ -58,7 +60,7 @@ struct RemindersView: View {
                     Button { toggle(reminder) } label: {
                         Text(typeSize.isAccessibilitySize ? "Undo" : "Undo completion")
                             .font(.headline)
-                            .foregroundStyle(Theme.cobalt)
+                            .foregroundStyle(Theme.accent)
                             .frame(minHeight: 44)
                     }
                     .accessibilityLabel("Undo completing \(reminder.title)")
@@ -203,7 +205,7 @@ struct ItemRemindersSection: View {
             }
             Button { adding = true } label: {
                 Label("Add reminder", systemImage: "plus")
-                    .foregroundStyle(Theme.cobalt)
+                    .foregroundStyle(Theme.accent)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(minHeight: 44)
             }
@@ -275,11 +277,11 @@ private struct ReminderCheck: View {
         Button(action: toggle) {
             ZStack {
                 Image(systemName: "circle")
-                    .foregroundStyle(overdue ? Theme.coral : Theme.cobalt)
+                    .foregroundStyle(overdue ? Theme.coral : Theme.accent)
                     .opacity(reminder.isDone ? 0 : 1)
                 if reminder.isDone {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                         .transition(reduceMotion ? .opacity : .scale(scale: 0.45).combined(with: .opacity))
                 }
             }

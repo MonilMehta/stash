@@ -12,7 +12,7 @@ struct TuckApp: App {
                 .environment(services.router)
                 .environment(services.store)
                 .modelContainer(services.container)
-                .tint(Theme.cobalt)
+                .tint(Theme.accent)
                 #if DEBUG
                 .task { await SampleLibrary.seedIfRequested(services) }
                 #endif

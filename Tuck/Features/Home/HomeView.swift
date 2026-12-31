@@ -31,7 +31,7 @@ struct HomeView: View {
                     .zIndex(2)
             }
         }
-        .background(Theme.canvas.ignoresSafeArea())
+        .background(SkyBackground())
         .toolbar(.hidden, for: .navigationBar)
         // When capture succeeds, switch the background before the cover lifts.
         .animation(router.captureDismissed ? (reduceMotion ? Motion.reduced : Motion.snappy) : nil, value: searching)
@@ -113,12 +113,15 @@ private struct HomeHeader: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Place.createdAt, order: .reverse) private var places: [Place]
+    @ScaledMetric(relativeTo: .largeTitle) private var wordmarkHeight = 56.0
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
             HStack {
-                Text("Stash")
-                    .font(.display())
+                Wordmark()
+                    .frame(height: min(wordmarkHeight, 84))
+                    .accessibilityElement()
+                    .accessibilityLabel("Stash")
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button {
@@ -133,7 +136,7 @@ private struct HomeHeader: View {
                 .buttonStyle(PressableStyle())
                 .accessibilityLabel("Replay welcome")
             }
-            .foregroundStyle(Theme.cobalt)
+            .foregroundStyle(Theme.accent)
             .padding(.vertical, Theme.Space.s)
             .visualEffect { [reduceMotion] view, proxy in
                 let y = proxy.frame(in: .scrollView(axis: .vertical)).minY
@@ -170,7 +173,7 @@ private struct HomeHeader: View {
                             Image(systemName: "chevron.forward").font(.caption.bold())
                         }
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(.rect)
                     }

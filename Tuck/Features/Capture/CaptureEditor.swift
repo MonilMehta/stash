@@ -46,7 +46,7 @@ struct CaptureEditor: View {
         .overlay(alignment: .top) {
             if model.phase == .scanning {
                 ProgressView("Reading photo…")
-                    .tint(Theme.cobalt)
+                    .tint(Theme.accent)
                     .foregroundStyle(Theme.inkSoft)
                     .transition(.opacity)
             }
@@ -271,7 +271,7 @@ private struct CapturePaperFields: View {
                         Text(reminder.date, format: .dateTime.month().day().hour().minute())
                             .font(.footnote).foregroundStyle(Theme.inkSoft)
                     }
-                    .tint(Theme.cobaltFill)
+                    .tint(Theme.accentFill)
                     .frame(minHeight: 52)
                 } else {
                     Text("Choose a later expiry to get a reminder.")

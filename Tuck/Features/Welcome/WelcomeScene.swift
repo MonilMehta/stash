@@ -24,7 +24,6 @@ struct WelcomeScene: View {
 }
 
 private struct Storyboard: View, Animatable {
-    private static let headphones = UIImage(named: "headphones-sticker.png")
     private static let keys = UIImage(named: "keys-sticker.png")
 
     nonisolated var position: CGFloat
@@ -54,14 +53,16 @@ private struct Storyboard: View, Animatable {
         let y = pose(127, 171, 153, 176) - abs(arc) * 32 - lift * 54
 
         ZStack {
-            Pocket(front: false, slide: slide, lift: lift)
-            if let image = Self.headphones {
-                StickerImage(image: image)
-                    .frame(width: 174, height: 188)
-                    .rotationEffect(.degrees(-23 - slide * 32 + lift * 19))
-                    .position(x: 115 - slide * 340, y: 116 + slide * 52 - lift * 70)
-                    .opacity(1 - slide)
+            // The first page is the icon. Swiping sends its things back to their corners.
+            IconArt(scatter: slide + lift * 0.2) {
+                Wordmark()
+                    .padding(.horizontal, 6)
+                    .scaleEffect(1 + lift * 0.12)
             }
+            .frame(width: 308, height: 308)
+            .scaleEffect(1 - slide * 0.12)
+            .position(x: 170, y: 170)
+            .opacity(1 - slide)
             Snapshot()
                 .scaleEffect(0.7 + photo * 0.3)
                 .rotationEffect(.degrees(pose(17, -6, -28, -28)))
@@ -79,8 +80,8 @@ private struct Storyboard: View, Animatable {
                     .rotationEffect(.degrees(angle))
                     .rotation3DEffect(.degrees(arc * 24), axis: (0, 1, 0))
                     .position(x: x, y: y)
+                    .opacity(max(0, min(1, position * 1.6 - 0.4)))
             }
-            Pocket(front: true, slide: slide, lift: lift)
 
             if position > 1 {
                 let radians = angle * .pi / 180
@@ -119,7 +120,7 @@ private struct Snapshot: View {
                 .shadow(color: Theme.shadow.opacity(0.24), radius: 9, y: 7)
                 .overlay {
                     RoundedRectangle(cornerRadius: 26)
-                        .strokeBorder(Theme.cobalt, lineWidth: 4)
+                        .strokeBorder(Theme.accent, lineWidth: 4)
                         .mask {
                             Grid(horizontalSpacing: 190, verticalSpacing: 190) {
                                 ForEach(0..<2) { _ in
@@ -151,10 +152,10 @@ private struct Query: View {
     var body: some View {
         Label("Where are my keys?", systemImage: "magnifyingglass")
             .font(.system(size: 20, weight: .semibold))
-            .foregroundStyle(Theme.onCobaltFill)
+            .foregroundStyle(Theme.onAccentFill)
             .padding(.horizontal, 22)
             .frame(height: 54)
-            .background(Theme.cobaltFill, in: .capsule)
+            .background(Theme.accentFill, in: .capsule)
             .shadow(color: Theme.shadow.opacity(0.22), radius: 6, y: 5)
     }
 }

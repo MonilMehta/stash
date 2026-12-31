@@ -32,7 +32,7 @@ struct DrawerPlaceEditor: View {
                 VStack(alignment: .leading, spacing: Theme.Space.l) {
                     Text(place == nil ? "New place" : "Edit place")
                         .font(.display(.title))
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                         .accessibilityAddTraits(.isHeader)
                     VStack(alignment: .leading, spacing: Theme.Space.s) {
                         TextField("Place name", text: $name)

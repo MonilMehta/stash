@@ -33,7 +33,7 @@ struct CaptureFlowView: View {
             }
             header
         }
-        .tint(Theme.cobalt)
+        .tint(Theme.accent)
         .onChange(of: model.savedID) { _, id in
             if let id { prepareLanding(id) }
         }

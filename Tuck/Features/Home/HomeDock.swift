@@ -32,10 +32,10 @@ struct HomeDock: View {
                 Image(systemName: "camera.fill")
                     .font(.title2)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .foregroundStyle(Theme.onCobaltFill)
+                    .foregroundStyle(Theme.onAccentFill)
                     .frame(width: compact ? 48 : 58, height: compact ? 48 : 58)
                     .contentShape(.circle)
-                    .glassEffect(.regular.tint(Theme.cobaltFill).interactive(), in: .circle)
+                    .glassEffect(.regular.tint(Theme.accentFill).interactive(), in: .circle)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Stash an item")
@@ -62,7 +62,7 @@ struct HomeSearchPill<Content: View>: View {
             Image(systemName: "magnifyingglass")
                 .font(.body.weight(.semibold))
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .foregroundStyle(Theme.cobalt)
+                .foregroundStyle(Theme.accent)
                 .accessibilityHidden(true)
             content
         }

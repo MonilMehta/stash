@@ -1,11 +1,15 @@
 import SwiftUI
 
 /// Cobalt ink on cool mist, with butter-yellow luggage tags that always and only mean "where it is".
+/// The icon's sky and red dot appear only in artwork.
 enum Theme {
-    static let cobalt = Color(light: 0x2438E0, dark: 0x7C8CFF)
+    /// Links, icons and selection on the sky and on cards.
+    static let accent = Color(light: 0x2438E0, dark: 0x7C8CFF)
     /// Pair filled controls with a fixed foreground in both appearances.
-    static let cobaltFill = Color(light: 0x2438E0, dark: 0x3A4DF0)
-    static let onCobaltFill = white
+    static let accentFill = Color(light: 0x2438E0, dark: 0x3A4DF0)
+    static let onAccentFill = white
+    /// The dot after "stash". Decoration only: it is too light to carry text.
+    static let dot = Color(light: 0xFC5100, dark: 0xFF6A26)
     static let butter = Color(light: 0xFFD84D, dark: 0xFFD84D)
     /// Text and icons on butter, in both appearances.
     static let onButter = Color(light: 0x1B1A05, dark: 0x1B1A05)
@@ -16,15 +20,17 @@ enum Theme {
     static let ink = Color(light: 0x0E1230, dark: 0xF1F3FF)
     static let inkSoft = Color(light: 0x535A7A, dark: 0xA3AAC9)
     static let white = Color.white
+    /// The icon's own sky, the same in both appearances.
+    static let sky = Color(light: 0x83C8EE, dark: 0x83C8EE)
     static let paper = Color(light: 0xFFFFFF, dark: 0xF0F3FF)
     static let paperEdge = Color(light: 0xCCD3E3, dark: 0xA8B2CE)
     static let shadow = Color(light: 0x0E1230, dark: 0x020411)
 
     /// The compact picker uses one tint for both the focused field and today's selection.
     static func datePickerTint(for selection: Date, in calendar: Calendar) -> Color {
-        guard calendar.isDateInToday(selection) else { return cobalt }
+        guard calendar.isDateInToday(selection) else { return accent }
         // Keep the field legible while retaining contrast with the white day number.
-        return cobaltFill.mix(with: cobalt, by: 0.35)
+        return accentFill.mix(with: accent, by: 0.35)
     }
 
     enum Space { static let xs = 4.0, s = 8.0, m = 16.0, l = 24.0, xl = 40.0 }
@@ -32,9 +38,9 @@ enum Theme {
 }
 
 extension Font {
-    /// Wide, heavy headings. Everything else is plain SF.
+    /// Chunky rounded headings, like the sticker lettering. Everything else is plain SF.
     static func display(_ style: Font.TextStyle = .largeTitle) -> Font {
-        .system(style, weight: .bold).width(.expanded)
+        .system(style, design: .rounded, weight: .heavy)
     }
 }
 

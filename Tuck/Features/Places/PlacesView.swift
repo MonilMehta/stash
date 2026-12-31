@@ -12,7 +12,7 @@ struct PlacesView: View {
             VStack(alignment: .leading, spacing: Theme.Space.l) {
                 Text("Places")
                     .font(.display())
-                    .foregroundStyle(Theme.cobalt)
+                    .foregroundStyle(Theme.accent)
                     .accessibilityAddTraits(.isHeader)
 
                 if places.isEmpty {
@@ -142,7 +142,10 @@ struct PlaceDetailView: View {
                     }
             } else {
                 ContentUnavailableView {
-                    Text("This place is gone").font(.display(.title2))
+                    VStack(spacing: Theme.Space.m) {
+                        PropCard(prop: .passport)
+                        Text("This place is gone").font(.display(.title2))
+                    }
                 } description: {
                     Text("Go back to find your items or add a place.")
                 }
@@ -160,13 +163,15 @@ struct PlaceDetailView: View {
             VStack(alignment: .leading, spacing: Theme.Space.l) {
                 Text(place.name)
                     .font(.display())
-                    .foregroundStyle(Theme.cobalt)
+                    .foregroundStyle(Theme.accent)
                     .accessibilityAddTraits(.isHeader)
 
                 if items.isEmpty {
                     PlaceDrawer(symbol: place.symbol, height: 124, open: open) {
                         Spacer().frame(maxWidth: .infinity).frame(height: 124)
                     }
+                    PropCard(prop: .sunglasses)
+                        .padding(.top, Theme.Space.m)
                     Text("Nothing here yet")
                         .font(.display(.title2))
                     Text("Open an item and choose “Move it” to put it here.")

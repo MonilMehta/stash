@@ -75,12 +75,12 @@ struct DetailLocation: View {
                 } label: {
                     Text("Move it")
                         .font(.headline)
-                        .foregroundStyle(Theme.onCobaltFill)
+                        .foregroundStyle(Theme.onAccentFill)
                         .padding(.horizontal, Theme.Space.m)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(Theme.cobaltFill)
+                .tint(Theme.accentFill)
                 .buttonBorderShape(.capsule)
                 .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
             }

@@ -66,7 +66,7 @@ private struct HomeDueLine: View {
             HStack(spacing: Theme.Space.s) {
                 let timing = Text(status)
                     .fontWeight(.semibold)
-                    .foregroundStyle(overdue ? Theme.coral : Theme.cobalt)
+                    .foregroundStyle(overdue ? Theme.coral : Theme.accent)
                 if let title {
                     Text("\(timing) · \(title)")
                         .foregroundStyle(Theme.ink)

@@ -68,7 +68,7 @@ private struct SearchHero: View {
             }
             Text(answer.headline)
                 .font(typeSize.isAccessibilitySize ? .title2.bold() : .display(.title2))
-                .foregroundStyle(Theme.cobalt)
+                .foregroundStyle(Theme.accent)
                 .fixedSize(horizontal: false, vertical: true)
             Text(answer.detail)
                 .font(.body)
@@ -148,7 +148,7 @@ struct SearchPrompts: View {
                     Spacer()
                     Button(action: clear) {
                         Text("Clear")
-                            .foregroundStyle(Theme.cobalt)
+                            .foregroundStyle(Theme.accent)
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(.rect)
                     }

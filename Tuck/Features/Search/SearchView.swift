@@ -152,7 +152,7 @@ private struct SearchScreen: View {
                 Button(action: close) {
                     Text("Cancel")
                         .font(.body.weight(.medium))
-                        .foregroundStyle(Theme.cobalt)
+                        .foregroundStyle(Theme.accent)
                         .frame(minWidth: 44, minHeight: 44)
                         .fixedSize()
                         .contentShape(.rect)
@@ -203,6 +203,7 @@ private struct SearchScreen: View {
 
     private func noMatches(for text: String) -> some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
+            PropCard(prop: .headphones)
             Text("No matches for “\(text)”")
                 .font(.display(.title2))
                 .foregroundStyle(Theme.ink)
