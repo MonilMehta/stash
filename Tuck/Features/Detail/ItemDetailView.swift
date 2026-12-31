@@ -38,6 +38,7 @@ private struct DetailContents: View {
     @Environment(\.accessibilityReduceMotion) private var reduced
     @State private var confirmingDelete = false
     @State private var saveFailed = false
+    @State private var hearts = 0
 
     var body: some View {
         ScrollView {
@@ -72,11 +73,13 @@ private struct DetailContents: View {
                     save {
                         item.isFavorite.toggle()
                         try store.commit(item)
+                        if item.isFavorite { hearts += 1 }
                     }
                 } label: {
                     Label(item.isFavorite ? "Remove from favourites" : "Add to favourites",
                           systemImage: item.isFavorite ? "heart.fill" : "heart")
                         .contentTransition(reduced ? .opacity : .symbolEffect(.replace))
+                        .symbolEffect(.bounce.up, options: .speed(1.3), value: reduced ? 0 : hearts)
                 }
                 .animation(reduced ? Motion.reduced : Motion.snappy, value: item.isFavorite)
                 .sensoryFeedback(.selection, trigger: item.isFavorite)

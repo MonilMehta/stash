@@ -5,6 +5,7 @@ import SwiftUI
 struct WelcomeScene: View {
     let position: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(Splash.self) private var splash: Splash?
     @State private var arrived = false
 
     var body: some View {
@@ -18,6 +19,8 @@ struct WelcomeScene: View {
         }
         .allowsHitTesting(false)
         .onAppear {
+            // The splash brings the icon here itself.
+            if splash?.isShowing == true { arrived = true; return }
             withAnimation(reduceMotion ? Motion.reduced : Motion.settle) { arrived = true }
         }
     }
@@ -28,6 +31,13 @@ private struct Storyboard: View, Animatable {
 
     nonisolated var position: CGFloat
     nonisolated var lift: CGFloat
+    @Environment(Splash.self) private var splash: Splash?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(position: CGFloat, lift: CGFloat) {
+        self.position = position
+        self.lift = lift
+    }
 
     nonisolated var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(position, lift) }
@@ -60,6 +70,11 @@ private struct Storyboard: View, Animatable {
                     .scaleEffect(1 + lift * 0.12)
             }
             .frame(width: 308, height: 308)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                // Finishing starts from here too, so keep it current except under a moving splash.
+                if splash?.phase != .opening { splash?.welcomeCard = frame }
+            }
+            .opacity(splash?.isShowing == true && !reduceMotion ? 0 : 1)
             .scaleEffect(1 - slide * 0.12)
             .position(x: 170, y: 170)
             .opacity(1 - slide)

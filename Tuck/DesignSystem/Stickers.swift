@@ -18,6 +18,7 @@ struct StickerView: View {
     @State private var image: UIImage?
     @State private var isCutout = false
     @State private var unavailable = false
+    @Environment(Splash.self) private var splash: Splash?
 
     init(item: Item, maxPixel: CGFloat = 500) {
         photoFile = item.photoFile
@@ -65,7 +66,7 @@ struct StickerView: View {
                 loaded = await store.thumbnail(request.photo, maxPixel: request.pixels)
             }
             guard !Task.isCancelled else { return }
-            withAnimation(Motion.reduced) {
+            withAnimation(splash == nil ? Motion.reduced : splash?.artworkFade) {
                 image = loaded
                 isCutout = cutout
                 unavailable = loaded == nil
@@ -112,6 +113,7 @@ private struct DieCut: View {
     let image: UIImage
     let size: CGSize
     @Environment(\.self) private var environment
+    @Environment(Splash.self) private var splash: Splash?
     @State private var artwork: UIImage?
 
     private struct Request: Equatable {
@@ -146,7 +148,7 @@ private struct DieCut: View {
         .task(id: request) {
             let rendered = await StickerRenderer.shared.sticker(for: image, spec: spec)
             guard !Task.isCancelled else { return }
-            withAnimation(Motion.reduced) { artwork = rendered }
+            withAnimation(splash == nil ? Motion.reduced : splash?.artworkFade) { artwork = rendered }
         }
     }
 }

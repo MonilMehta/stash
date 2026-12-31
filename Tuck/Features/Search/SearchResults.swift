@@ -155,12 +155,16 @@ struct SearchPrompts: View {
                     .buttonStyle(PressableStyle())
                     .accessibilityLabel("Clear recent searches")
                 }
-                ForEach(recent, id: \.self) { prompt($0) }
+                ForEach(Array(recent.enumerated()), id: \.element) { index, text in
+                    prompt(text).arrive(index: index)
+                }
             }
             if !questions.isEmpty {
                 heading("Try asking")
                     .padding(.top, recent.isEmpty ? 0 : Theme.Space.l)
-                ForEach(questions, id: \.self) { prompt($0) }
+                ForEach(Array(questions.enumerated()), id: \.element) { index, text in
+                    prompt(text).arrive(index: recent.count + index)
+                }
             }
         }
     }

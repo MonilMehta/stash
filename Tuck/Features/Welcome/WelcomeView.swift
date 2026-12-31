@@ -1,12 +1,14 @@
 import SwiftUI
 
 struct WelcomeView: View {
-    let finish: () -> Void
+    /// Called with the page it was finished from.
+    let finish: (Int) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
     @AccessibilityFocusState private var reading: Int?
+    @Environment(Splash.self) private var splash: Splash?
     @State private var page = 0
     @State private var scroll = ScrollPosition()
     @State private var position: CGFloat = 0
@@ -66,6 +68,8 @@ struct WelcomeView: View {
             controls
         }
         .multilineTextAlignment(.center)
+        // Finishing clears the page, down to the background it shares with Home.
+        .opacity(splash?.departure != nil && splash?.isShowing == true ? 0 : 1)
         .background(SkyBackground())
         .sensoryFeedback(.selection, trigger: page)
         .accessibilityScrollAction { direction in
@@ -101,7 +105,7 @@ struct WelcomeView: View {
             }
             Spacer()
             if page < last {
-                Button("Skip", action: finish)
+                Button("Skip") { finish(page) }
             }
         }
         .font(.headline)
@@ -164,7 +168,7 @@ struct WelcomeView: View {
                 select(page + (direction == .increment ? 1 : -1))
             }
             Button {
-                if page == last { finish() } else { select(page + 1) }
+                if page == last { finish(page) } else { select(page + 1) }
             } label: {
                 Text(actionTitle)
                     .contentTransition(.opacity)
